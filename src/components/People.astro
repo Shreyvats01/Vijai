@@ -1,0 +1,43 @@
+---
+/** Leadership from site.ts with portrait slots. Without photos it is a clean typographic list. */
+import Photo from './Photo.astro';
+import { leadership } from '../data/site';
+import { showPhoto, portraitName } from '../lib/photos';
+
+interface Props { title?: string; intro?: string; id?: string }
+const { title = 'The people behind VijAI', intro, id = 'people' } = Astro.props;
+const people = leadership.map((p) => ({ ...p, photo: portraitName(p.name) }));
+const anyPhoto = people.some((p) => showPhoto(p.photo));
+---
+<section class="section" aria-labelledby={`${id}-title`}>
+  <div class="container">
+    <div class="sec-head">
+      <h2 id={`${id}-title`}>{title}</h2>
+      {intro && <p class="lead">{intro}</p>}
+    </div>
+    <ul role="list" class:list={['people', { 'people--photos': anyPhoto }]}>
+      {people.map((p) => (
+        <li class="person">
+          {anyPhoto && showPhoto(p.photo) && (
+            <Photo name={p.photo} alt={`Portrait of ${p.name}`} ratio="4:5" sizes="(min-width: 1240px) 290px, (min-width: 720px) 45vw, 100vw" class="person-photo" />
+          )}
+          <h3 class="person-name">{p.name}</h3>
+          <p class="person-role">{p.role}</p>
+          {p.bio && <p class="person-bio">{p.bio}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .people { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-48) var(--gutter); }
+  .person { padding-top: var(--s-24); border-top: 1px solid var(--ink); }
+  .people--photos .person { padding-top: 0; border-top: 0; }
+  .person :global(.person-photo) { margin-bottom: var(--s-24); }
+  .person-name { font-size: var(--text-h3); }
+  .person-role { margin-top: var(--s-8); font-size: var(--text-small); color: var(--ink-3); }
+  .person-bio { margin-top: var(--s-16); font-size: var(--text-small); color: var(--ink-2); max-width: 36ch; }
+  @media (max-width: 1023px) { .people { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .people { grid-template-columns: 1fr; gap: var(--s-32); } }
+</style>

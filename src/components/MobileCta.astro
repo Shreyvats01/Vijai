@@ -1,28 +1,51 @@
 ---
+/**
+ * Phone-only action bar. Appears once the hero CTA has scrolled out of view and hides
+ * while an enquiry form is on screen. Solid surface, safe-area aware. Without JS it is simply shown.
+ */
 import Icon from './Icon.astro';
 import { site } from '../data/site';
+
+interface Props { label?: string; href?: string }
+const { label = 'Book free counselling', href = '/contact-us/#enquire' } = Astro.props;
 ---
-<div class="mobile-cta" aria-label="Quick contact">
-  <a class="mcta-call" href={site.phoneHref}><Icon name="phone" size={18} /> Call</a>
-  <a class="mcta-enquire" href="/contact-us/#enquire">Book free counselling <Icon name="arrow-right" size={18} /></a>
-</div>
+<aside class="mcta" aria-label="Quick contact" data-mcta>
+  <a class="btn btn--secondary mcta-call" href={site.phoneHref}><Icon name="phone" size={18} strokeWidth={1.5} /> Call</a>
+  <a class="btn btn--primary" href={href}>{label}</a>
+</aside>
 
 <style>
-  .mobile-cta { display: none; }
+  .mcta { display: none; }
   @media (max-width: 720px) {
-    .mobile-cta {
-      position: fixed; z-index: 90; left: 0.75rem; right: 0.75rem;
-      bottom: calc(0.75rem + env(safe-area-inset-bottom));
-      display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; padding: 0.4rem;
-      background: rgba(6, 10, 24, 0.9); border: 1px solid rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border-radius: 999px; box-shadow: var(--shadow-lg);
+    .mcta {
+      position: fixed; z-index: 90; inset: auto 0 0 0;
+      display: grid; grid-template-columns: auto 1fr; gap: var(--s-12);
+      padding: var(--s-12) var(--page-x) calc(var(--s-12) + env(safe-area-inset-bottom));
+      background: var(--surface); border-top: 1px solid var(--line); box-shadow: var(--shadow-overlay);
+      transition: opacity var(--dur) var(--ease), visibility var(--dur) var(--ease);
     }
-    .mobile-cta a {
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
-      min-height: 48px; border-radius: 999px; text-decoration: none; font-weight: 650; font-size: var(--fs-sm);
-    }
-    .mcta-call { padding: 0 1.1rem; color: #fff; background: rgba(255, 255, 255, 0.08); }
-    .mcta-enquire { background: var(--brand); color: #fff; }
+    :global(.js) .mcta:not(.is-shown) { opacity: 0; visibility: hidden; }
   }
 </style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mcta]');
+  const hero = document.querySelector('[data-hero-cta]') ?? document.querySelector('main > :first-child');
+  if (bar && hero && 'IntersectionObserver' in window) {
+    let heroInView = true;
+    const forms = new Set<Element>();
+    const update = () => bar.classList.toggle('is-shown', !heroInView && forms.size === 0);
+    new IntersectionObserver(([e]) => {
+      // Below the viewport (not reached yet) counts as "in view": no bar until the user scrolls past it.
+      heroInView = e.isIntersecting || e.boundingClientRect.top > 0;
+      update();
+    }).observe(hero);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? forms.add(e.target) : forms.delete(e.target)));
+      update();
+    });
+    document.querySelectorAll('[data-enquiry-panel]').forEach((f) => io.observe(f));
+  } else {
+    bar?.classList.add('is-shown');
+  }
+</script>

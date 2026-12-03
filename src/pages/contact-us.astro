@@ -13,6 +13,7 @@ const crumbs = [
   { name: 'Contact us', path: '/contact-us/' },
 ];
 const fullAddress = `${site.address.street}, ${site.address.locality}, ${site.address.region} ${site.address.postalCode}`;
+const whatsappHref = site.whatsapp ? `https://wa.me/${site.whatsapp}` : '';
 ---
 <BaseLayout
   title={title}
@@ -23,39 +24,50 @@ const fullAddress = `${site.address.street}, ${site.address.locality}, ${site.ad
 >
   <PageHero
     crumbs={crumbs}
-    eyebrow="Contact"
-    title={'Let’s plan your <span class="serif">AI career.</span>'}
-    lede="Book a free counselling session, ask about fees and batches, or visit our Haldwani centre."
+    title="Contact VijAI Robotics in Haldwani"
+    lede="Book a free counselling session, ask about fees and batches, or visit our centre in Mukhani."
   />
 
-  <section class="section contact-section">
-    <div class="container contact-grid">
-      <div class="contact-cards">
-        <a class="ccard" href={site.phoneHref}>
-          <span class="icon-tile"><Icon name="phone" size={22} /></span>
-          <span class="ccard-body"><span class="ccard-label">Call us</span><strong>{site.phone}</strong></span>
-          <Icon name="arrow-up-right" size={18} class="ccard-go" />
-        </a>
-        <a class="ccard" href={`mailto:${site.email}`}>
-          <span class="icon-tile"><Icon name="mail" size={22} /></span>
-          <span class="ccard-body"><span class="ccard-label">Email admissions</span><strong>{site.email}</strong></span>
-          <Icon name="arrow-up-right" size={18} class="ccard-go" />
-        </a>
-        <a class="ccard" href={site.mapsUrl} target="_blank" rel="noopener">
-          <span class="icon-tile icon-tile--accent"><Icon name="map-pin" size={22} /></span>
-          <span class="ccard-body"><span class="ccard-label">Visit our centre</span><strong>{fullAddress}</strong></span>
-          <Icon name="arrow-up-right" size={18} class="ccard-go" />
-        </a>
-        <div class="ccard">
-          <span class="icon-tile icon-tile--accent"><Icon name="clock" size={22} /></span>
-          <span class="ccard-body"><span class="ccard-label">Opening hours</span><strong>{site.hours.label}</strong><span class="muted">{site.hours.closed}</span></span>
-        </div>
+  <section class="section contact" aria-label="Contact options and enquiry form">
+    <div class="container grid-12 contact-grid">
+      <div class="span-5 direct">
+        <h2 class="h3">Talk to us directly</h2>
+        <ul role="list" class="rows options">
+          <li>
+            <Icon name="phone" size={20} strokeWidth={1.5} />
+            <div><p class="opt-label">Call admissions</p><a class="opt-value" href={site.phoneHref} data-hero-cta>{site.phone}</a></div>
+          </li>
+          {whatsappHref && (
+            <li>
+              <Icon name="message-circle" size={20} strokeWidth={1.5} />
+              <div><p class="opt-label">WhatsApp</p><a class="opt-value" href={whatsappHref} target="_blank" rel="noopener">Chat on WhatsApp</a></div>
+            </li>
+          )}
+          <li>
+            <Icon name="mail" size={20} strokeWidth={1.5} />
+            <div><p class="opt-label">Email</p><a class="opt-value" href={`mailto:${site.email}`}>{site.email}</a></div>
+          </li>
+          <li>
+            <Icon name="map-pin" size={20} strokeWidth={1.5} />
+            <div>
+              <p class="opt-label">Visit our centre</p>
+              <p class="opt-text">{fullAddress}</p>
+              <a class="link-action" href={site.mapsUrl} target="_blank" rel="noopener">Get directions ↗</a>
+            </div>
+          </li>
+          <li>
+            <Icon name="clock" size={20} strokeWidth={1.5} />
+            <div><p class="opt-label">Opening hours</p><p class="opt-text">{site.hours.label}<br /><span class="text-3">{site.hours.closed}</span></p></div>
+          </li>
+        </ul>
       </div>
-      <EnquiryForm />
+      <div class="span-7">
+        <EnquiryForm withMessage />
+      </div>
     </div>
   </section>
 
-  <section class="map-section" aria-labelledby="map-title">
+  <section class="section map-section" aria-labelledby="map-title">
     <div class="container">
       <h2 id="map-title" class="map-title">Find VijAI Robotics in Mukhani, Haldwani</h2>
       <div class="map-frame">
@@ -73,22 +85,16 @@ const fullAddress = `${site.address.street}, ${site.address.locality}, ${site.ad
 </BaseLayout>
 
 <style>
-  .contact-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 1rem + 3vw, 3.5rem); align-items: start; }
-  .contact-cards { display: grid; gap: 1rem; }
-  .ccard {
-    position: relative; display: flex; gap: 1rem; align-items: flex-start;
-    padding: 1.4rem 1.5rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line);
-    text-decoration: none; transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s;
-  }
-  a.ccard:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: #cfcaff; }
-  .ccard-body { display: grid; gap: 0.2rem; min-width: 0; }
-  .ccard-label { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--text-muted); }
-  .ccard strong { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-  .ccard .muted { font-size: var(--fs-sm); }
-  .ccard :global(.ccard-go) { position: absolute; top: 1.25rem; right: 1.25rem; color: var(--text-muted); }
-  .map-section { padding-bottom: var(--space-section); }
-  .map-title { font-size: var(--fs-xl); margin-bottom: 1.25rem; }
-  .map-frame { border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--paper-2); aspect-ratio: 16 / 7; min-height: 320px; }
+  .contact-grid { align-items: start; }
+  .direct h2 { margin-bottom: var(--s-24); }
+  .options { border-top-color: var(--ink); }
+  .options li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s-16); padding: var(--s-16) 0; }
+  .options :global(.icon) { color: var(--ink-3); margin-top: 2px; }
+  .opt-label { font-size: var(--text-small); color: var(--ink-3); }
+  .opt-value { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.125rem; font-weight: 500; overflow-wrap: anywhere; }
+  .opt-text { margin-top: var(--s-4); }
+  .map-title { font-size: var(--text-h3); margin-bottom: var(--s-24); }
+  /* Fixed height, not aspect-ratio + min-height (that combination forced a 731px width on phones) */
+  .map-frame { height: clamp(320px, 38vw, 460px); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-sunken); }
   .map-frame iframe { width: 100%; height: 100%; border: 0; }
-  @media (max-width: 960px) { .contact-grid { grid-template-columns: 1fr; } }
 </style>

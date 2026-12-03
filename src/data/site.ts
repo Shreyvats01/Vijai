@@ -18,6 +18,8 @@ export const site = {
   phone: '+91 96823 95400',
   phoneHref: 'tel:+919682395400',
   email: 'education@vijai.info',
+  /** WhatsApp number in international format without "+" or spaces, e.g. '919682395400'. Empty = no WhatsApp link. */
+  whatsapp: '',
 
   address: {
     street: 'Chaudhary Complex, Canal Road, Mukhani',

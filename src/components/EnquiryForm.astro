@@ -1,121 +1,204 @@
 ---
-import Icon from './Icon.astro';
+/**
+ * Counselling enquiry. Labels above 48px fields, inline errors (incl. Indian mobile numbers),
+ * honeypot, and a mailto fallback when site.formEndpoint is empty.
+ * Required: name, phone, course, mode. Optional: email; message only where `withMessage`.
+ * Works without JS through native validation (required + pattern).
+ */
 import { site } from '../data/site';
 import { courses } from '../data/courses';
+import { smart } from '../lib/typo';
 
-interface Props { selected?: string; compact?: boolean; title?: string; id?: string }
-const { selected, compact = false, title = 'Book your free counselling session', id = 'enquire' } = Astro.props;
+interface Props { selected?: string; withMessage?: boolean; title?: string; id?: string }
+const { selected, withMessage = false, title = 'Book your free counselling session', id = 'enquire' } = Astro.props;
 const action = site.formEndpoint || `mailto:${site.email}`;
-const uid = `${id}-${Math.random().toString(36).slice(2, 7)}`;
+const f = (name: string) => `${id}-${name}`;
 ---
-<div class:list={['enquiry', { 'enquiry--compact': compact }]} id={id}>
-  <p class="enquiry-title">{title}</p>
-  <p class="enquiry-sub">Tell us a little about yourself and a counsellor will call you back to help pick the right program and batch.</p>
+<div class="enquiry" id={id} data-enquiry-panel>
+  <div data-form-wrap>
+    <p class="enq-title" id={f('title')}>{title}</p>
+    <p class="enq-sub">Tell us a little about yourself and a counsellor will call you back to help pick the right program and batch.</p>
 
-  <form
-    class="enquiry-form"
-    action={action}
-    method="post"
-    enctype={site.formEndpoint ? undefined : 'text/plain'}
-    data-enquiry
-    data-endpoint={site.formEndpoint}
-    data-email={site.email}
-  >
-    <div class="field">
-      <label for={`${uid}-name`}>Full name</label>
-      <input id={`${uid}-name`} name="name" type="text" autocomplete="name" required placeholder="Your name" />
-    </div>
-    <div class="field-row">
+    <form
+      class="enq-form"
+      action={action}
+      method="post"
+      enctype={site.formEndpoint ? undefined : 'text/plain'}
+      aria-labelledby={f('title')}
+      data-enquiry
+      data-endpoint={site.formEndpoint}
+      data-email={site.email}
+    >
       <div class="field">
-        <label for={`${uid}-phone`}>Phone</label>
-        <input id={`${uid}-phone`} name="phone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9+\s\-]{10,15}" placeholder="+91" />
+        <label for={f('name')}>Full name</label>
+        <input id={f('name')} name="name" type="text" autocomplete="name" required minlength="2" aria-describedby={f('name-err')} />
+        <p class="field-error" id={f('name-err')} data-error="name"></p>
       </div>
+
       <div class="field">
-        <label for={`${uid}-email`}>Email <span class="opt">(optional)</span></label>
-        <input id={`${uid}-email`} name="email" type="email" autocomplete="email" placeholder="you@example.com" />
+        <label for={f('phone')}>Mobile number</label>
+        <input
+          id={f('phone')} name="phone" type="tel" inputmode="tel" autocomplete="tel" required
+          pattern="(\+?91[\s\-]?|0)?[6-9]\d{4}[\s\-]?\d{5}" placeholder="98765 43210"
+          aria-describedby={f('phone-err')}
+        />
+        <p class="field-error" id={f('phone-err')} data-error="phone"></p>
       </div>
-    </div>
-    <div class="field-row">
+
       <div class="field">
-        <label for={`${uid}-course`}>Course of interest</label>
-        <select id={`${uid}-course`} name="course">
-          <option value="Not sure yet">Not sure yet — help me choose</option>
-          {courses.map((c) => <option value={c.title} selected={c.slug === selected}>{c.title}</option>)}
+        <label for={f('course')}>Course of interest</label>
+        <select id={f('course')} name="course" required aria-describedby={f('course-err')}>
+          <option value="" disabled selected={!selected}>Choose a course</option>
+          <option value="Not sure yet">Not sure yet, help me choose</option>
+          {courses.map((c) => <option value={c.title} selected={c.slug === selected}>{smart(c.title)}</option>)}
         </select>
+        <p class="field-error" id={f('course-err')} data-error="course"></p>
       </div>
+
+      <fieldset class="field" aria-describedby={f('mode-err')}>
+        <legend class="field-label">Preferred mode</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="mode" value="Offline (Mukhani centre)" required /> At our Mukhani centre</label>
+          <label class="choice"><input type="radio" name="mode" value="Live online" /> Live online</label>
+        </div>
+        <p class="field-error" id={f('mode-err')} data-error="mode"></p>
+      </fieldset>
+
       <div class="field">
-        <label for={`${uid}-mode`}>Preferred mode</label>
-        <select id={`${uid}-mode`} name="mode">
-          <option>Offline — Haldwani centre</option>
-          <option>Live online</option>
-        </select>
+        <label for={f('email')}>Email <span class="optional">(optional)</span></label>
+        <input id={f('email')} name="email" type="email" autocomplete="email" aria-describedby={f('email-err')} />
+        <p class="field-error" id={f('email-err')} data-error="email"></p>
       </div>
-    </div>
-    {!compact && (
-      <div class="field">
-        <label for={`${uid}-msg`}>Message <span class="opt">(optional)</span></label>
-        <textarea id={`${uid}-msg`} name="message" rows="3" placeholder="Your background, goals or questions"></textarea>
+
+      {withMessage && (
+        <div class="field">
+          <label for={f('msg')}>Message <span class="optional">(optional)</span></label>
+          <textarea id={f('msg')} name="message" rows="4" placeholder="Your background, goals or questions"></textarea>
+        </div>
+      )}
+
+      <div class="hp" aria-hidden="true">
+        <label for={f('company')}>Company</label>
+        <input id={f('company')} name="company" type="text" tabindex="-1" autocomplete="off" />
       </div>
-    )}
-    <div class="hp" aria-hidden="true">
-      <label for={`${uid}-company`}>Company</label>
-      <input id={`${uid}-company`} name="company" type="text" tabindex="-1" autocomplete="off" />
-    </div>
-    <button type="submit" class="btn btn--primary btn--lg btn--block">
-      Request a call back <Icon name="arrow-right" size={18} class="icon--move" />
-    </button>
-    <p class="enquiry-note"><Icon name="shield-check" size={14} /> We only use your details to respond to this enquiry.</p>
-    <p class="enquiry-status" role="status" aria-live="polite" data-status></p>
-  </form>
+
+      <button type="submit" class="btn btn--primary btn--lg btn--block">Request a call back</button>
+      <p class="enq-note">We only use your details to respond to this enquiry.</p>
+      <p class="enq-status" role="status" aria-live="polite" data-status></p>
+    </form>
+  </div>
+
+  <div class="enq-done" data-done tabindex="-1" hidden>
+    <p class="enq-title">Thank you. We’ve received your request.</p>
+    <p class="enq-sub">A counsellor will call you back to help pick the right program and batch.</p>
+    <p class="enq-next h-ui">What happens next</p>
+    <ol class="enq-steps" role="list">
+      <li><span class="mono">01</span> Discuss your background, goals and the right program with a counsellor, at the centre or online.</li>
+      <li><span class="mono">02</span> Choose your batch and mode: offline in Mukhani or live online.</li>
+      <li><span class="mono">03</span> Start learning: live classes, hands-on projects and career support from day one.</li>
+    </ol>
+    <p class="enq-note enq-note--left">Prefer to talk now? Call <a href={site.phoneHref}>{site.phone}</a>.</p>
+  </div>
 </div>
 
 <style>
   .enquiry {
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
-    padding: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); box-shadow: var(--shadow-lg);
+    padding: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   }
-  .enquiry-title { font-size: 1.375rem; font-weight: 750; letter-spacing: -0.025em; line-height: 1.25; }
-  .enquiry-sub { margin-top: 0.5rem; color: var(--text-muted); font-size: var(--fs-sm); }
-  .enquiry-form { display: grid; gap: 1rem; margin-top: 1.5rem; }
-  .field { display: grid; gap: 0.4rem; min-width: 0; }
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .enquiry--compact .field-row { grid-template-columns: 1fr; }
-  label { font-size: var(--fs-xs); font-weight: 650; color: var(--ink-700); }
-  .opt { font-weight: 500; color: var(--text-muted); }
-  input, select, textarea {
-    width: 100%; min-height: 48px; padding: 0.7rem 0.9rem;
-    border-radius: 12px; border: 1px solid var(--line-strong); background: var(--paper);
-    font-size: 1rem; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  .enq-title {
+    font-family: var(--font-display); font-weight: 500; font-optical-sizing: auto;
+    font-size: var(--text-h3); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance;
   }
-  textarea { resize: vertical; min-height: 96px; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand); background: #fff; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15); }
-  input:user-invalid { border-color: #d14343; }
+  .enq-sub { margin-top: var(--s-12); font-size: var(--text-small); color: var(--ink-2); }
+  .enq-form { display: grid; gap: var(--s-24); margin-top: var(--s-32); }
+
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: var(--s-8); }
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--s-8); }
+  .choice {
+    display: flex; align-items: center; gap: var(--s-12);
+    min-height: 48px; padding: var(--s-8) var(--s-16);
+    background: var(--surface); border: 1px solid var(--line-input); border-radius: var(--radius-sm);
+    cursor: pointer; transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  .choice:hover { border-color: var(--ink-2); }
+  .choice:has(input:checked) { border-color: var(--pine-700); background: var(--pine-50); }
+  .choice:has([aria-invalid='true']) { border-color: var(--danger); }
+  .choice input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: var(--pine-700); }
+
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .enquiry-note { display: flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.75rem; color: var(--text-muted); }
-  .enquiry-status:empty { display: none; }
-  .enquiry-status { padding: 0.85rem 1rem; border-radius: 12px; font-size: var(--fs-sm); font-weight: 600; background: #e7f7f0; color: #0b6b49; }
-  .enquiry-status.is-error { background: #fdecec; color: #a12a2a; }
-  @media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } }
+  .enq-note { font-size: var(--text-label); color: var(--ink-3); text-align: center; letter-spacing: 0.02em; }
+  .enq-note--left { text-align: left; margin-top: var(--s-24); font-size: var(--text-small); }
+  .enq-status:empty { display: none; }
+  .enq-status { padding: var(--s-12) var(--s-16); border-radius: var(--radius-sm); background: var(--pine-50); color: var(--success); font-size: var(--text-small); font-weight: 500; }
+  .enq-status.is-error { background: #fdf1ef; color: var(--danger); }
+
+  .enq-done:focus { outline: none; }
+  .enq-next { margin-top: var(--s-32); }
+  .enq-steps { margin-top: var(--s-12); border-top: 1px solid var(--line); font-size: var(--text-small); color: var(--ink-2); }
+  .enq-steps li { display: grid; grid-template-columns: 2.25rem 1fr; padding: var(--s-12) 0; border-bottom: 1px solid var(--line); }
+  .enq-steps .mono { color: var(--ink-3); }
 </style>
 
 <script>
-  document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((form) => {
-    form.addEventListener('submit', async (e) => {
-      const data = new FormData(form);
-      if (data.get('company')) { e.preventDefault(); return; } // spam honeypot
-      const status = form.querySelector<HTMLElement>('[data-status]')!;
-      const endpoint = form.dataset.endpoint;
-      e.preventDefault();
+  const PHONE = /^(?:\+?91|0)?[6-9]\d{9}$/;
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const MSG: Record<string, string> = {
+    name: 'Enter your name.',
+    phone: 'Enter a 10-digit Indian mobile number, e.g. 98765 43210.',
+    course: 'Choose a course, or “Not sure yet”.',
+    mode: 'Choose how you’d like to learn.',
+    email: 'Enter a valid email address, or leave it empty.',
+  };
+  const FIELDS = Object.keys(MSG);
 
+  document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((form) => {
+    form.noValidate = true; // inline messages replace the browser bubbles
+    const panel = form.closest('[data-enquiry-panel]')!;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    let submitted = false;
+
+    const check = (name: string) => {
+      const v = String(new FormData(form).get(name) ?? '').trim();
+      const ok =
+        name === 'name' ? v.length > 1 :
+        name === 'phone' ? PHONE.test(v.replace(/[\s-]/g, '')) :
+        name === 'email' ? !v || EMAIL.test(v) : !!v;
+      form.querySelectorAll(`[name="${name}"]`).forEach((el) =>
+        ok ? el.removeAttribute('aria-invalid') : el.setAttribute('aria-invalid', 'true'));
+      form.querySelector(`[data-error="${name}"]`)!.textContent = ok ? '' : MSG[name];
+      return ok;
+    };
+    const recheck = (e: Event) => {
+      const name = (e.target as HTMLInputElement).name;
+      if (submitted && FIELDS.includes(name)) check(name);
+    };
+    form.addEventListener('input', recheck);
+    form.addEventListener('change', recheck);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      if (data.get('company')) return; // honeypot
+      submitted = true;
+      const bad = FIELDS.filter((n) => !check(n));
+      if (bad.length) {
+        form.querySelector<HTMLElement>(`[name="${bad[0]}"]`)?.focus();
+        return;
+      }
+
+      const endpoint = form.dataset.endpoint;
       if (endpoint) {
-        const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+        const btn = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
         btn.disabled = true;
         try {
           const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
           if (!res.ok) throw new Error(String(res.status));
-          form.reset();
-          status.classList.remove('is-error');
-          status.textContent = 'Thank you! Our counsellor will call you back shortly.';
+          panel.querySelector<HTMLElement>('[data-form-wrap]')!.hidden = true;
+          const done = panel.querySelector<HTMLElement>('[data-done]')!;
+          done.hidden = false;
+          done.focus();
         } catch {
           status.classList.add('is-error');
           status.textContent = 'Sorry, something went wrong. Please call us or try again.';
@@ -130,7 +213,7 @@ const uid = `${id}-${Math.random().toString(36).slice(2, 7)}`;
         .map((k) => [k, String(data.get(k) ?? '').trim()] as const)
         .filter(([, v]) => v)
         .map(([k, v]) => `${k[0].toUpperCase()}${k.slice(1)}: ${v}`);
-      const subject = `Counselling request — ${data.get('course') ?? 'VijAI'}`;
+      const subject = `Counselling request: ${data.get('course') ?? 'VijAI'}`;
       window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
       status.classList.remove('is-error');
       status.textContent = 'Your email app should open with your details filled in. Prefer to talk? Call us directly.';

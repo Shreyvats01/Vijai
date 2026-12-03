@@ -1,16 +1,121 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "trailingSlash": true,
   "redirects": [
-    { "source": "/courses-page", "destination": "/courses/", "permanent": true },
-    { "source": "/courses-2", "destination": "/courses/", "permanent": true },
-    { "source": "/elementor-5589", "destination": "/", "permanent": true },
-    { "source": "/profile", "destination": "/about-us/", "permanent": true },
-    { "source": "/about", "destination": "/about-us/", "permanent": true },
-    { "source": "/contact", "destination": "/contact-us/", "permanent": true },
-    { "source": "/home", "destination": "/", "permanent": true },
-    { "source": "/feed", "destination": "/", "permanent": true },
-    { "source": "/wp-content/uploads/2024/07/Applied-Statistics-With-Python.pdf", "destination": "/data-analyst-masters-program/", "permanent": true },
-    { "source": "/wp-content/uploads/2024/07/Big-Data-Hadoop-Spark-Developer.pdf", "destination": "/big-data-hadoop-spark-developer/", "permanent": true }
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.vijai.info"
+        }
+      ],
+      "destination": "https://vijai.info/$1",
+      "permanent": true
+    },
+    {
+      "source": "/courses-page",
+      "destination": "/courses/",
+      "permanent": true
+    },
+    {
+      "source": "/courses-2",
+      "destination": "/courses/",
+      "permanent": true
+    },
+    {
+      "source": "/elementor-5589",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/profile",
+      "destination": "/about-us/",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/about-us/",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact-us/",
+      "permanent": true
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/feed",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2024/07/Applied-Statistics-With-Python.pdf",
+      "destination": "/data-analyst-masters-program/",
+      "permanent": true
+    },
+    {
+      "source": "/wp-content/uploads/2024/07/Big-Data-Hadoop-Spark-Developer.pdf",
+      "destination": "/big-data-hadoop-spark-developer/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/og/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(favicon.svg|favicon-32.png|apple-touch-icon.png|icon-192.png|icon-512.png|logo-512.png)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
   ]
 }

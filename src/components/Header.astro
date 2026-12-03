@@ -1,63 +1,98 @@
 ---
+/**
+ * Light, solid header. Courses is a disclosure menu (master's programs + specialisations,
+ * each with duration and fee). Without JS, "Courses" is a plain link to /courses/.
+ * Below 920px: logo + menu button opening a full-screen drawer (focus trap, Esc, scroll lock).
+ */
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { nav, site } from '../data/site';
-import { mastersPrograms, specialisations } from '../data/courses';
+import { courses, mastersPrograms, specialisations, formatFee } from '../data/courses';
+import { smart } from '../lib/typo';
 
 const path = Astro.url.pathname;
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const inCourses = path.startsWith('/courses/') || courses.some((c) => path === `/${c.slug}/`);
+const links = nav.filter((n) => n.href === '/about-us/' || n.href === '/contact-us/');
+const groups = [
+  { title: 'Master’s programs', items: mastersPrograms },
+  { title: 'Specialisations', items: specialisations },
+];
 ---
 <header class="site-header" data-header>
-  <div class="container header-inner">
-    <a href="/" class="header-logo" aria-label={`${site.name} — home`}>
-      <Logo tone="dark" />
-    </a>
+  <div class="container hdr">
+    <a href="/" class="hdr-logo" aria-label={`${site.name}, home`}><Logo /></a>
 
-    <nav class="header-nav" aria-label="Primary">
-      <ul role="list">
-        {nav.map((item) => (
-          <li>
-            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
-          </li>
+    <nav class="hdr-nav" aria-label="Primary">
+      <ul role="list" class="hdr-links">
+        <li class="hdr-courses" data-courses>
+          <a class="hdr-link hdr-courses-link" href="/courses/" aria-current={inCourses ? 'page' : undefined}>Courses</a>
+          <button class:list={['hdr-link', 'hdr-courses-btn', { 'is-current': inCourses }]} type="button" aria-expanded="false" aria-controls="courses-menu" data-courses-btn>
+            Courses <Icon name="chevron-down" size={16} strokeWidth={1.5} />
+          </button>
+          <div class="courses-menu" id="courses-menu" data-courses-menu hidden>
+            <div class="cm-groups">
+              {groups.map((g) => (
+                <div class="cm-group">
+                  <p class="cm-title label">{g.title}</p>
+                  <ul role="list">
+                    {g.items.map((c) => (
+                      <li>
+                        <a class="cm-item" href={`/${c.slug}/`} aria-current={path === `/${c.slug}/` ? 'page' : undefined}>
+                          <span class="cm-name">{smart(c.shortTitle)}</span>
+                          <span class="cm-meta mono">{c.duration} · {formatFee(c.fee)}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <a class="link-action cm-all" href="/courses/">Compare all courses and fees →</a>
+          </div>
+        </li>
+        {links.map((l) => (
+          <li><a class="hdr-link" href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a></li>
         ))}
       </ul>
     </nav>
 
-    <div class="header-actions">
-      <a class="header-phone" href={site.phoneHref}>
-        <Icon name="phone" size={16} />
-        <span>{site.phone}</span>
-      </a>
-      <a class="btn btn--primary header-cta" href="/contact-us/#enquire">Free counselling</a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
-        <span class="sr-only">Open menu</span>
-        <span class="menu-icon menu-icon--open"><Icon name="menu" size={22} /></span>
-        <span class="menu-icon menu-icon--close"><Icon name="x" size={22} /></span>
+    <div class="hdr-actions">
+      <a class="hdr-phone link-quiet" href={site.phoneHref}><Icon name="phone" size={18} strokeWidth={1.5} /> {site.phone}</a>
+      <a class="btn btn--secondary hdr-cta" href="/contact-us/#enquire">Book free counselling</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
+        <span data-menu-label>Menu</span>
+        <span class="menu-ico menu-ico--open"><Icon name="menu" size={20} strokeWidth={1.5} /></span>
+        <span class="menu-ico menu-ico--close"><Icon name="x" size={20} strokeWidth={1.5} /></span>
       </button>
     </div>
   </div>
 
-  <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
-    <div class="container">
-      <nav aria-label="Mobile">
-        <p class="mm-label">Master's programs</p>
-        <ul role="list" class="mm-list">
-          {mastersPrograms.map((c) => (<li><a href={`/${c.slug}/`}>{c.shortTitle}<Icon name="arrow-up-right" size={18} /></a></li>))}
-        </ul>
-        <p class="mm-label">Specialisations</p>
-        <ul role="list" class="mm-list">
-          {specialisations.map((c) => (<li><a href={`/${c.slug}/`}>{c.shortTitle}<Icon name="arrow-up-right" size={18} /></a></li>))}
-        </ul>
-        <p class="mm-label">Institute</p>
-        <ul role="list" class="mm-list">
-          <li><a href="/courses/">All courses<Icon name="arrow-up-right" size={18} /></a></li>
-          <li><a href="/about-us/">About us<Icon name="arrow-up-right" size={18} /></a></li>
-          <li><a href="/contact-us/">Contact<Icon name="arrow-up-right" size={18} /></a></li>
+  <div class="drawer" id="mobile-menu" data-drawer hidden>
+    <div class="container drawer-inner">
+      <nav aria-label="Menu">
+        {groups.map((g) => (
+          <div class="dr-group">
+            <p class="label">{g.title}</p>
+            <ul role="list" class="rows">
+              {g.items.map((c) => (
+                <li>
+                  <a class="dr-item" href={`/${c.slug}/`}>
+                    <span>{smart(c.shortTitle)}</span>
+                    <span class="mono dr-meta">{c.duration} · {formatFee(c.fee)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <ul role="list" class="rows dr-links">
+          <li><a class="dr-item" href="/courses/">Compare all courses</a></li>
+          {links.map((l) => <li><a class="dr-item" href={l.href}>{l.label}</a></li>)}
         </ul>
       </nav>
-      <div class="mm-actions">
+      <div class="dr-actions">
         <a class="btn btn--primary btn--lg btn--block" href="/contact-us/#enquire">Book free counselling</a>
-        <a class="btn btn--ghost-dark btn--lg btn--block" href={site.phoneHref}><Icon name="phone" size={18} /> {site.phone}</a>
+        <a class="link-action" href={site.phoneHref}><Icon name="phone" size={18} strokeWidth={1.5} /> Call {site.phone}</a>
       </div>
     </div>
   </div>
@@ -65,87 +100,161 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
 <style>
   .site-header {
-    position: fixed; inset: 0 0 auto 0; z-index: 100;
+    position: sticky; top: 0; z-index: 100;
     height: var(--header-h);
-    color: #fff;
-    transition: background 0.3s var(--ease), box-shadow 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s;
-    border-bottom: 1px solid transparent;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
   }
-  .site-header.is-scrolled {
-    background: rgba(6, 10, 24, 0.82);
-    backdrop-filter: saturate(160%) blur(16px);
-    -webkit-backdrop-filter: saturate(160%) blur(16px);
-    border-bottom-color: rgba(255, 255, 255, 0.08);
-  }
-  .header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
-  .header-logo { text-decoration: none; display: inline-flex; }
+  .hdr { height: 100%; display: flex; align-items: center; gap: var(--s-32); }
+  .hdr-logo { display: inline-flex; text-decoration: none; min-height: 44px; align-items: center; }
 
-  .header-nav ul { display: flex; gap: 0.25rem; list-style: none; padding: 0; }
-  .header-nav a {
-    display: inline-block; padding: 0.5rem 0.85rem; border-radius: 999px;
-    text-decoration: none; font-size: var(--fs-sm); font-weight: 550; color: rgba(255, 255, 255, 0.78);
-    transition: color 0.2s, background 0.2s;
+  /* ----- Primary nav ----- */
+  .hdr-nav { margin-right: auto; }
+  .hdr-links { display: flex; gap: var(--s-4); }
+  .hdr-link {
+    display: inline-flex; align-items: center; gap: var(--s-4);
+    min-height: 44px; padding: 0 var(--s-12);
+    background: none; border: 0; border-radius: var(--radius-sm);
+    color: var(--ink); text-decoration: none;
+    font-size: var(--text-small); font-weight: 500;
+    transition: color var(--dur) var(--ease);
   }
-  .header-nav a:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
-  .header-nav a[aria-current='page'] { color: #fff; background: rgba(255, 255, 255, 0.1); }
+  .hdr-link:hover { color: var(--pine-700); }
+  .hdr-link[aria-current='page'], .hdr-link.is-current { color: var(--pine-700); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.5em; }
+  .hdr-link :global(.icon) { color: var(--ink-3); transition: opacity var(--dur) var(--ease); }
+  .hdr-courses-btn[aria-expanded='true'] { color: var(--pine-700); }
 
-  .header-actions { display: flex; align-items: center; gap: 0.75rem; }
-  .header-phone {
-    display: inline-flex; align-items: center; gap: 0.45rem; text-decoration: none;
-    font-size: var(--fs-sm); font-weight: 600; color: rgba(255, 255, 255, 0.85);
-  }
-  .header-phone:hover { color: #fff; }
-  .header-cta { min-height: 42px; padding: 0.6rem 1.15rem; }
+  /* No JS → plain link; JS → disclosure button */
+  .hdr-courses-btn { display: none; }
+  :global(.js) .hdr-courses-btn { display: inline-flex; }
+  :global(.js) .hdr-courses-link { display: none; }
 
-  .menu-toggle {
-    display: none; width: 44px; height: 44px; border-radius: 12px;
-    place-items: center; background: rgba(255, 255, 255, 0.08); color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+  .hdr-courses { position: relative; }
+  .courses-menu {
+    position: absolute; top: calc(100% + 13px); left: calc(var(--s-12) * -1);
+    width: min(640px, calc(100vw - 2 * var(--page-x)));
+    padding: var(--s-24) var(--s-32) var(--s-16);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-overlay);
   }
-  .menu-icon--close { display: none; }
-  .menu-toggle[aria-expanded='true'] .menu-icon--open { display: none; }
-  .menu-toggle[aria-expanded='true'] .menu-icon--close { display: block; }
+  .courses-menu[hidden] { display: none; }
+  .cm-groups { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-32); }
+  .cm-title { margin-bottom: var(--s-8); }
+  .cm-item {
+    display: grid; gap: 2px; padding: var(--s-8) var(--s-12); margin-inline: calc(var(--s-12) * -1);
+    border-radius: var(--radius-sm); text-decoration: none; color: var(--ink);
+    transition: background-color var(--dur) var(--ease);
+  }
+  .cm-item:hover { background: var(--paper); }
+  .cm-item:hover .cm-name { color: var(--pine-700); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .cm-item[aria-current='page'] .cm-name { color: var(--pine-700); }
+  .cm-name { font-size: var(--text-small); font-weight: 500; line-height: 1.4; }
+  .cm-meta { font-size: var(--text-label); color: var(--ink-3); line-height: 1.4; }
+  .cm-all { margin-top: var(--s-12); padding-top: var(--s-12); border-top: 1px solid var(--line); width: 100%; }
 
-  .mobile-menu {
-    position: fixed; inset: var(--header-h) 0 0 0; overflow-y: auto;
-    background: var(--ink-950); color: #fff; padding-block: 1.5rem 2.5rem;
+  /* ----- Actions ----- */
+  .hdr-actions { display: flex; align-items: center; gap: var(--s-24); }
+  .hdr-phone {
+    display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px;
+    font-size: var(--text-small); font-weight: 500; text-decoration: none; white-space: nowrap;
   }
-  .mobile-menu[hidden] { display: none; }
-  .mm-label { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-on-dark-muted); margin: 1.25rem 0 0.4rem; font-weight: 700; }
-  .mm-list { list-style: none; padding: 0; }
-  .mm-list a {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 0.85rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    text-decoration: none; font-size: 1.125rem; font-weight: 600;
-  }
-  .mm-list a :global(.icon) { opacity: 0.5; }
-  .mm-actions { display: grid; gap: 0.75rem; margin-top: 2rem; }
+  .hdr-phone :global(.icon) { color: var(--ink-3); }
+  .hdr-cta { min-height: 44px; padding: 0 var(--s-16); }
 
-  @media (max-width: 1080px) { .header-phone { display: none; } }
-  @media (max-width: 920px) {
-    .header-nav, .header-cta { display: none; }
-    .menu-toggle { display: grid; }
+  .menu-btn {
+    display: none; align-items: center; gap: var(--s-8);
+    min-height: 44px; padding: 0 var(--s-12); margin-right: calc(var(--s-12) * -1);
+    background: none; border: 0; border-radius: var(--radius-sm);
+    font-size: var(--text-small); font-weight: 500; color: var(--ink);
   }
+  .menu-ico--close { display: none; }
+  .menu-btn[aria-expanded='true'] .menu-ico--open { display: none; }
+  .menu-btn[aria-expanded='true'] .menu-ico--close { display: block; }
+
+  /* ----- Mobile drawer ----- */
+  .drawer {
+    position: fixed; inset: var(--header-h) 0 0 0; z-index: 99;
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--paper);
+  }
+  .drawer[hidden] { display: none; }
+  .drawer-inner { padding-block: var(--s-24) var(--s-48); }
+  .dr-group + .dr-group, .dr-links { margin-top: var(--s-32); }
+  .dr-group .label { margin-bottom: var(--s-8); }
+  .dr-item {
+    display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-16);
+    min-height: 52px; padding: var(--s-12) 0;
+    color: var(--ink); text-decoration: none; font-size: 1.0625rem; font-weight: 500;
+  }
+  .dr-meta { font-size: var(--text-label); color: var(--ink-3); white-space: nowrap; }
+  .dr-actions { display: grid; justify-items: start; gap: var(--s-8); margin-top: var(--s-32); }
+
+  @media (max-width: 1099px) { .hdr-phone { display: none; } }
+  @media (max-width: 919px) {
+    :global(.js) .hdr-nav { display: none; }
+    :global(.js) .menu-btn { display: inline-flex; }
+    .hdr-actions { margin-left: auto; gap: var(--s-16); }
+  }
+  @media (max-width: 639px) {
+    .hdr-cta { display: none; }
+    /* Without JS the links stay inline on phones */
+    .hdr-links { gap: 0; }
+    .hdr-link { padding: 0 var(--s-8); }
+  }
+  @media (min-width: 920px) { .drawer { display: none !important; } }
 </style>
 
 <script>
-  const header = document.querySelector<HTMLElement>('[data-header]');
-  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-  const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+  const root = document.documentElement;
 
-  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 12);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  const setOpen = (open: boolean) => {
-    if (!toggle || !menu) return;
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.querySelector('.sr-only')!.textContent = open ? 'Close menu' : 'Open menu';
-    menu.hidden = !open;
-    document.documentElement.style.overflow = open ? 'hidden' : '';
-    header?.classList.toggle('is-scrolled', open || window.scrollY > 12);
+  /* ----- Courses disclosure (desktop) ----- */
+  const wrap = document.querySelector<HTMLElement>('[data-courses]');
+  const cBtn = document.querySelector<HTMLButtonElement>('[data-courses-btn]');
+  const cMenu = document.querySelector<HTMLElement>('[data-courses-menu]');
+  const setCourses = (open: boolean, refocus = false) => {
+    if (!cBtn || !cMenu) return;
+    cBtn.setAttribute('aria-expanded', String(open));
+    cMenu.hidden = !open;
+    if (!open && refocus) cBtn.focus();
   };
-  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  cBtn?.addEventListener('click', () => setCourses(cBtn.getAttribute('aria-expanded') !== 'true'));
+  wrap?.addEventListener('focusout', (e) => {
+    if (!wrap.contains(e.relatedTarget as Node)) setCourses(false);
+  });
+  document.addEventListener('click', (e) => {
+    if (wrap && !wrap.contains(e.target as Node)) setCourses(false);
+  });
+
+  /* ----- Mobile drawer ----- */
+  const mBtn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const drawer = document.querySelector<HTMLElement>('[data-drawer]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+  const outside = () => document.querySelectorAll<HTMLElement>('body > :not(header)');
+  const isOpen = () => mBtn?.getAttribute('aria-expanded') === 'true';
+  const setDrawer = (open: boolean, refocus = false) => {
+    if (!mBtn || !drawer) return;
+    mBtn.setAttribute('aria-expanded', String(open));
+    if (label) label.textContent = open ? 'Close' : 'Menu';
+    drawer.hidden = !open;
+    root.style.overflow = open ? 'hidden' : '';
+    outside().forEach((el) => (el.inert = open));
+    if (!open && refocus) mBtn.focus();
+  };
+  mBtn?.addEventListener('click', () => setDrawer(!isOpen()));
+  drawer?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setDrawer(false)));
+  matchMedia('(min-width: 920px)').addEventListener('change', (e) => { if (e.matches && isOpen()) setDrawer(false); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (cBtn?.getAttribute('aria-expanded') === 'true') setCourses(false, true);
+      if (isOpen()) setDrawer(false, true);
+    }
+    // Trap Tab inside the menu button + drawer while it is open
+    if (e.key === 'Tab' && isOpen() && mBtn && drawer) {
+      const items = [mBtn, ...drawer.querySelectorAll<HTMLElement>('a, button')];
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
 </script>

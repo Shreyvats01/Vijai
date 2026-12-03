@@ -2,11 +2,11 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import CourseCard from '../../components/CourseCard.astro';
-import Icon from '../../components/Icon.astro';
 import Faq from '../../components/Faq.astro';
 import { courses, mastersPrograms, specialisations, formatFee } from '../../data/courses';
 import { siteFaqs } from '../../data/site';
 import { courseItemList } from '../../lib/schema';
+import { smart } from '../../lib/typo';
 
 const title = 'AI, Data Science & Python Courses in Haldwani | VijAI';
 const description =
@@ -26,87 +26,112 @@ const crumbs = [
 >
   <PageHero
     crumbs={crumbs}
-    eyebrow="All courses"
-    title={'AI &amp; Data Science courses in Haldwani, <span class="serif">for every stage.</span>'}
-    lede="Whether you’re writing your first line of Python or aiming for an AI engineering role, there’s a VijAI program for you. All courses run live — offline at our Haldwani centre or online."
+    title="AI &amp; Data Science courses in Haldwani"
+    lede="Whether you’re writing your first line of Python or aiming for an AI engineering role, there’s a VijAI program for you. All courses run live, offline at our Haldwani centre or online."
   >
-    <div class="jump">
-      <a href="#masters" class="chip chip--dark">Master’s programs · {mastersPrograms.length}</a>
-      <a href="#specialisations" class="chip chip--dark">Specialisations · {specialisations.length}</a>
-      <a href="#compare" class="chip chip--dark">Compare courses</a>
-    </div>
+    <p class="jump seq">
+      <span><a href="#compare">Compare courses</a></span>
+      <span><a href="#masters">Master’s programs ({mastersPrograms.length})</a></span>
+      <span><a href="#specialisations">Specialisations ({specialisations.length})</a></span>
+    </p>
   </PageHero>
-
-  <section class="section" id="masters" aria-labelledby="masters-title">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">12-month programs</p>
-        <h2 id="masters-title">Master’s programs</h2>
-        <p class="lede">Comprehensive, career-launching programs that take you from fundamentals to a job-ready portfolio.</p>
-      </div>
-      <div class="grid grid-3">
-        {mastersPrograms.map((c, i) => <CourseCard course={c} featured={i === 0} />)}
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--white" id="specialisations" aria-labelledby="spec-title">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">2–6 month courses</p>
-        <h2 id="spec-title">Specialisations</h2>
-        <p class="lede">Focused courses to learn a new skill fast or level up in one area.</p>
-      </div>
-      <div class="grid grid-2 spec-grid">
-        {specialisations.map((c) => <CourseCard course={c} />)}
-      </div>
-    </div>
-  </section>
 
   <section class="section" id="compare" aria-labelledby="compare-title">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">At a glance</p>
+      <div class="sec-head">
         <h2 id="compare-title">Compare VijAI courses</h2>
+        <p class="lead">Duration, level, key tools and fee for every program, side by side.</p>
       </div>
+      <p class="scroll-cue" aria-hidden="true">Scroll sideways to see every column →</p>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-title">
         <table class="compare">
           <thead>
-            <tr><th scope="col">Course</th><th scope="col">Duration</th><th scope="col">Level</th><th scope="col">Key tools</th><th scope="col">Fee</th></tr>
+            <tr>
+              <th scope="col">Course</th>
+              <th scope="col">Duration</th>
+              <th scope="col">Lectures</th>
+              <th scope="col">Level</th>
+              <th scope="col">Key tools</th>
+              <th scope="col" class="num">Fee</th>
+            </tr>
           </thead>
           <tbody>
             {courses.map((c) => (
               <tr>
-                <th scope="row"><a href={`/${c.slug}/`}>{c.title}</a></th>
-                <td>{c.duration}{c.lectures ? ` · ${c.lectures} lectures` : ''}</td>
+                <th scope="row">
+                  <a href={`/${c.slug}/`}>{smart(c.title)}</a>
+                  <span class="t-kind">{c.category === 'masters' ? 'Master’s program' : 'Specialisation'}</span>
+                </th>
+                <td class="mono">{c.duration}</td>
+                <td class="mono">{c.lectures ?? '—'}</td>
                 <td>{c.level}</td>
                 <td>{c.tools.slice(0, 4).join(', ')}</td>
-                <td class="fee">{formatFee(c.fee)}</td>
+                <td class:list={['num', c.fee ? 'mono' : 'enquiry']}>{formatFee(c.fee)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p class="table-note"><Icon name="file-text" size={14} /> Fees and batch dates may change — confirm the latest details with our counsellors.</p>
+      <p class="table-note">Fees and batch dates may change. Confirm the latest details with our counsellors.</p>
     </div>
   </section>
 
-  <Faq faqs={siteFaqs.slice(0, 5)} white title="Questions about our courses" />
+  <section class="section section--sunken" id="masters" aria-labelledby="masters-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="masters-title">Master’s programs</h2>
+        <p class="lead">Comprehensive, career-launching programs that take you from fundamentals to a job-ready portfolio.</p>
+      </div>
+      <div class="cards cards--3">
+        {mastersPrograms.map((c, i) => <CourseCard course={c} featured={i === 0} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="specialisations" aria-labelledby="spec-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="spec-title">Specialisations</h2>
+        <p class="lead">Focused courses to learn a new skill fast or level up in one area.</p>
+      </div>
+      <div class="cards cards--2">
+        {specialisations.map((c) => <CourseCard course={c} />)}
+      </div>
+    </div>
+  </section>
+
+  <Faq faqs={siteFaqs.slice(0, 5)} sunken title="Questions about our courses" />
 </BaseLayout>
 
 <style>
-  .jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
-  .jump a { text-decoration: none; padding: 0.5rem 1rem; font-size: var(--fs-sm); }
-  .jump a:hover { background: rgba(255, 255, 255, 0.14); }
-  .table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-sm); }
-  .compare { width: 100%; border-collapse: collapse; min-width: 760px; font-size: var(--fs-sm); }
-  .compare th, .compare td { text-align: left; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .compare thead th { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); background: var(--paper); font-weight: 700; }
+  .jump { font-size: var(--text-small); }
+  .jump a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .compare { width: 100%; min-width: 860px; border-collapse: separate; border-spacing: 0; font-size: var(--text-small); line-height: 1.5; }
+  .compare th, .compare td { padding: var(--s-16) var(--s-24); text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
   .compare tbody tr:last-child > * { border-bottom: 0; }
-  .compare tbody tr:hover { background: #fbfaf7; }
-  .compare tbody th a { font-weight: 700; text-decoration: none; color: var(--text); }
-  .compare tbody th a:hover { color: var(--brand); }
-  .compare td { color: var(--text-muted); }
-  .compare .fee { font-weight: 700; color: var(--text); white-space: nowrap; }
-  .table-note { display: flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font-size: var(--fs-xs); color: var(--text-muted); }
+  .compare thead th { background: var(--paper-sunken); color: var(--ink-2); font-weight: 500; white-space: nowrap; }
+  .compare td { color: var(--ink-2); }
+  .compare .num { text-align: right; white-space: nowrap; }
+  .compare td.mono { color: var(--ink); white-space: nowrap; }
+  .compare td.enquiry { color: var(--ink-2); }
+  /* Sticky first column with a hairline edge */
+  .compare th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); border-right: 1px solid var(--line); width: 32%; }
+  .compare thead th:first-child { background: var(--paper-sunken); }
+  .compare tbody th a { font-family: var(--font-display); font-size: 1.1875rem; line-height: 1.3; font-weight: var(--weight-display); color: var(--ink); text-decoration: none; }
+  .compare tbody th a:hover { color: var(--pine-700); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .t-kind { display: block; margin-top: var(--s-4); font-weight: 400; font-size: var(--text-label); color: var(--ink-3); }
+  .table-note { margin-top: var(--s-16); font-size: var(--text-small); color: var(--ink-3); }
+  .scroll-cue { display: none; margin-bottom: var(--s-12); font-size: var(--text-small); color: var(--ink-3); }
+
+  .cards { display: grid; gap: var(--gutter); }
+  .cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  @media (max-width: 960px) {
+    .scroll-cue { display: block; }
+    .compare th:first-child { width: auto; min-width: 13rem; }
+  }
+  @media (max-width: 900px) { .cards--3, .cards--2 { grid-template-columns: 1fr; max-width: 36rem; } }
 </style>

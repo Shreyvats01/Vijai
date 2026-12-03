@@ -246,6 +246,36 @@ a:hover { color: var(--pine-800); text-decoration-thickness: 2px; }
 .disclosure > summary { list-style: none; cursor: pointer; }
 .disclosure > summary::-webkit-details-marker { display: none; }
 
+/* Plus → minus marker drawn with two hairlines (no icon font, no rotation gimmick) */
+.pm { position: relative; flex: 0 0 auto; width: 20px; height: 20px; color: var(--ink-3); }
+.pm::before, .pm::after { content: ''; position: absolute; left: 50%; top: 50%; background: currentColor; transition: opacity var(--dur) var(--ease); }
+.pm::before { width: 14px; height: 1.5px; margin: -0.75px 0 0 -7px; }
+.pm::after { width: 1.5px; height: 14px; margin: -7px 0 0 -0.75px; }
+details[open] > summary .pm::after { opacity: 0; }
+
+/* ---------- Editorial patterns ---------- */
+/* Section heading block: left-aligned heading → lead (24) → content (64) */
+.sec-head { display: grid; gap: var(--s-24); max-width: 46rem; margin-bottom: var(--s-64); }
+.sec-head--split { max-width: none; grid-template-columns: minmax(0, 46rem) auto; justify-content: space-between; align-items: end; column-gap: var(--gutter); }
+.sec-head--split > div { display: grid; gap: var(--s-24); }
+@media (max-width: 720px) { .sec-head--split { grid-template-columns: 1fr; } }
+
+/* Hairline-separated rows (lists instead of boxes) */
+.rows { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+.rows > li { border-bottom: 1px solid var(--line); }
+
+.check-list { list-style: none; padding: 0; display: grid; gap: var(--s-12); }
+.check-list li { display: flex; gap: var(--s-12); align-items: flex-start; }
+.check-list .icon { color: var(--pine-700); margin-top: 0.22em; }
+
+.note { padding: var(--s-16) var(--s-24); border-radius: var(--radius-sm); background: var(--pine-50); color: var(--ink); font-size: var(--text-small); }
+
+.stars { color: var(--marigold-500); letter-spacing: 0.08em; }
+
+/* Stretched single link: the whole parent is clickable, one tab stop */
+.stretch { position: relative; }
+.stretch-link::after { content: ''; position: absolute; inset: 0; }
+
 /* ---------- Utilities ---------- */
 .sr-only {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;

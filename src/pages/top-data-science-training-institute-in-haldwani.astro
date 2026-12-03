@@ -5,11 +5,11 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
-import Icon from '../components/Icon.astro';
 import Faq from '../components/Faq.astro';
 import { site } from '../data/site';
 import { courses, formatFee } from '../data/courses';
 import { faqPage } from '../lib/schema';
+import { smart } from '../lib/typo';
 
 const path = '/top-data-science-training-institute-in-haldwani/';
 const title = 'Top Data Science Training Institute in Haldwani | VijAI';
@@ -21,12 +21,12 @@ const crumbs = [
 ];
 
 const reasons = [
-  { icon: 'user-round', title: 'Mentor-led offline training', text: 'Learn face-to-face at our Mukhani centre with personal guidance, on-the-spot doubt solving and a structured learning plan.' },
-  { icon: 'monitor', title: 'Live online option', text: 'Can’t travel every day? Join the same real-time classes online and keep your one-to-one mentor discussions.' },
-  { icon: 'rocket', title: 'Projects, not just theory', text: 'Hands-on exercises and capstone projects on real-world data give you a portfolio employers can see.' },
-  { icon: 'briefcase', title: 'Career & placement support', text: 'Resume reviews, interview preparation and job placement assistance are part of every program.' },
-  { icon: 'layers', title: 'Small, focused batches', text: 'Personal attention for every learner — including those from non-technical backgrounds.' },
-  { icon: 'star', title: `Rated ${site.rating.value}/5 on Google`, text: `${site.rating.count} reviews from learners who chose VijAI for their data science journey.` },
+  { title: 'Mentor-led offline training', text: 'Learn face-to-face at our Mukhani centre with personal guidance, on-the-spot doubt solving and a structured learning plan.' },
+  { title: 'Live online option', text: 'Can’t travel every day? Join the same real-time classes online and keep your one-to-one mentor discussions.' },
+  { title: 'Projects, not just theory', text: 'Hands-on exercises and capstone projects on real-world data give you a portfolio employers can see.' },
+  { title: 'Career & placement support', text: 'Resume reviews, interview preparation and job placement assistance are part of every program.' },
+  { title: 'Small, focused batches', text: 'Personal attention for every learner — including those from non-technical backgrounds.' },
+  { title: `Rated ${site.rating.value}/5 on Google`, text: `${site.rating.count} reviews from learners who chose VijAI to learn data science.` },
 ];
 
 const localFaqs = [
@@ -57,77 +57,69 @@ const localFaqs = [
 >
   <PageHero
     crumbs={crumbs}
-    eyebrow="Haldwani · Uttarakhand"
-    title={'Top data science training institute <span class="serif">in Haldwani.</span>'}
-    lede="You don’t need to move to Delhi or Bengaluru to build a career in data science. VijAI Robotics brings mentor-led, project-based AI and data science training to Mukhani, Haldwani — with live online batches for learners across India."
-    wide
+    label="Haldwani · Uttarakhand"
+    title="Top data science training institute in Haldwani"
+    lede="You don’t need to move to Delhi or Bengaluru to build a career in data science. VijAI Robotics brings mentor-led, project-based AI and data science training to Mukhani, Haldwani, with live online batches for learners across India."
   >
-    <div class="lp-ctas">
-      <a class="btn btn--primary btn--lg" href="/contact-us/#enquire">Book free counselling <Icon name="arrow-right" size={18} class="icon--move" /></a>
-      <a class="btn btn--ghost-dark btn--lg" href="/courses/">View courses</a>
+    <div class="actions" data-hero-cta>
+      <a class="btn btn--primary btn--lg" href="/contact-us/#enquire">Book free counselling</a>
+      <a class="link-action" href="/courses/">View courses →</a>
     </div>
   </PageHero>
 
   <section class="section" aria-labelledby="why-ds-title">
-    <div class="container container--narrow prose-block">
-      <p class="eyebrow">Why data science</p>
-      <h2 id="why-ds-title">Why learn data science in Haldwani?</h2>
-      <div class="prose">
-        <p>Every industry — from banking and retail to healthcare and government — now runs on data. Organisations need people who can collect, clean, analyse and visualise that data, and build machine-learning models that turn it into decisions. That makes data science, data analytics and AI some of the most in-demand skills you can learn.</p>
-        <p>Learning locally means you can build those skills while staying close to home, college or work. At VijAI’s Haldwani centre you get classroom energy, face-to-face mentoring and a peer group of motivated learners — and if you ever need flexibility, the same classes run live online.</p>
+    <div class="container grid-12">
+      <div class="span-5"><h2 id="why-ds-title">Why learn data science in Haldwani?</h2></div>
+      <div class="span-7 prose">
+        <p>Every industry, from banking and retail to healthcare and government, now runs on data. Organisations need people who can collect, clean, analyse and visualise that data, and build machine-learning models that turn it into decisions. That makes data science, data analytics and AI some of the most in-demand skills you can learn.</p>
+        <p>Learning locally means you can build those skills while staying close to home, college or work. At VijAI’s Haldwani centre you get classroom energy, face-to-face mentoring and a peer group of motivated learners, and if you ever need flexibility, the same classes run live online.</p>
       </div>
     </div>
   </section>
 
-  <section class="section section--white" aria-labelledby="reasons-title">
+  <section class="section section--sunken" aria-labelledby="reasons-title">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Why VijAI</p>
-        <h2 id="reasons-title">What makes VijAI a <span class="serif">top choice</span> in Haldwani</h2>
+      <div class="sec-head">
+        <h2 id="reasons-title">What makes VijAI a top choice in Haldwani</h2>
       </div>
-      <div class="grid grid-3">
+      <ul role="list" class="reasons">
         {reasons.map((r) => (
-          <article class="card reason">
-            <span class="icon-tile"><Icon name={r.icon} size={22} /></span>
+          <li>
             <h3>{r.title}</h3>
             <p>{r.text}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="lp-courses-title">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Courses</p>
-        <h2 id="lp-courses-title">Data science courses available in Haldwani</h2>
-        <p class="lede">All programs are available offline at our Mukhani centre and live online.</p>
-      </div>
-      <ul class="lp-list" role="list">
-        {courses.map((c) => (
-          <li>
-            <a href={`/${c.slug}/`}>
-              <span class="icon-tile"><Icon name={c.icon} size={20} /></span>
-              <span class="lp-name"><strong>{c.title}</strong><span>{c.duration} · {c.level}</span></span>
-              <span class="lp-fee">{formatFee(c.fee)}</span>
-              <Icon name="arrow-right" size={18} class="lp-go" />
-            </a>
           </li>
         ))}
       </ul>
     </div>
   </section>
 
-  <section class="section section--white" aria-labelledby="enrol-title">
-    <div class="container container--narrow prose-block">
-      <p class="eyebrow">Getting started</p>
-      <h2 id="enrol-title">How to join VijAI in Haldwani</h2>
-      <ol class="enrol" role="list">
-        <li><strong>Book a free counselling session</strong> — call {site.phone}, email {site.email} or fill in our enquiry form.</li>
-        <li><strong>Visit the centre or meet online</strong> — discuss your background, goals and the right program with a counsellor.</li>
-        <li><strong>Choose your batch and mode</strong> — offline in Mukhani or live online.</li>
-        <li><strong>Start learning</strong> — live classes, hands-on projects and career support from day one.</li>
+  <section class="section" aria-labelledby="lp-courses-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="lp-courses-title">Data science courses available in Haldwani</h2>
+        <p class="lead">All programs are available offline at our Mukhani centre and live online.</p>
+      </div>
+      <ul role="list" class="rows lp-list">
+        {courses.map((c) => (
+          <li class="lp-row stretch">
+            <a class="lp-name stretch-link" href={`/${c.slug}/`}>{smart(c.title)}</a>
+            <span class="lp-meta">{c.duration} · {c.level}</span>
+            <span class:list={['lp-fee', c.fee ? 'mono' : 'text-2']}>{formatFee(c.fee)}</span>
+            <span class="lp-go" aria-hidden="true">→</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--sunken" aria-labelledby="enrol-title">
+    <div class="container grid-12">
+      <div class="span-5"><h2 id="enrol-title">How to join VijAI in Haldwani</h2></div>
+      <ol role="list" class="enrol span-7">
+        <li><span class="mono">01</span><p><strong>Book a free counselling session</strong>: call {site.phone}, email {site.email} or fill in our enquiry form.</p></li>
+        <li><span class="mono">02</span><p><strong>Visit the centre or meet online</strong>: discuss your background, goals and the right program with a counsellor.</p></li>
+        <li><span class="mono">03</span><p><strong>Choose your batch and mode</strong>: offline in Mukhani or live online.</p></li>
+        <li><span class="mono">04</span><p><strong>Start learning</strong>: live classes, hands-on projects and career support from day one.</p></li>
       </ol>
     </div>
   </section>
@@ -136,28 +128,31 @@ const localFaqs = [
 </BaseLayout>
 
 <style>
-  .lp-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-  .prose-block h2 { font-size: var(--fs-3xl); margin-bottom: 1.5rem; }
-  .reason h3 { font-size: 1.2rem; margin: 1.25rem 0 0.5rem; }
-  .reason p { color: var(--text-muted); font-size: var(--fs-sm); }
-  .lp-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
-  .lp-list a {
-    display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 1rem;
-    padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line);
-    text-decoration: none; transition: border-color 0.2s, box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
-  }
-  .lp-list a:hover { border-color: #cfcaff; box-shadow: var(--shadow); transform: translateX(4px); }
-  .lp-name { display: grid; }
-  .lp-name span { font-size: var(--fs-sm); color: var(--text-muted); }
-  .lp-fee { font-weight: 700; white-space: nowrap; }
-  .lp-list :global(.lp-go) { color: var(--brand); }
-  .enrol { list-style: none; padding: 0; counter-reset: e; display: grid; gap: 1rem; }
-  .enrol li { counter-increment: e; position: relative; padding: 1.25rem 1.25rem 1.25rem 4rem; border-radius: var(--radius); background: var(--paper); border: 1px solid var(--line); color: var(--text-muted); }
-  .enrol li strong { color: var(--text); }
-  .enrol li::before { content: counter(e); position: absolute; left: 1.25rem; top: 1.1rem; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: var(--fs-sm); }
-  @media (max-width: 640px) {
-    .lp-list a { grid-template-columns: auto 1fr; }
-    .lp-fee { grid-column: 2; }
-    .lp-list :global(.lp-go) { display: none; }
+  .prose { color: var(--ink-2); }
+  .reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-48) var(--gutter); }
+  .reasons li { padding-top: var(--s-24); border-top: 1px solid var(--line-input); }
+  .reasons h3 { font-size: 1.375rem; }
+  .reasons p { margin-top: var(--s-12); color: var(--ink-2); font-size: var(--text-small); max-width: 40ch; }
+
+  .lp-row { display: grid; grid-template-columns: minmax(0, 1fr) 15rem 7rem 1.5rem; align-items: baseline; gap: var(--s-24); padding: var(--s-24) 0; }
+  .lp-name { font-family: var(--font-display); font-size: var(--text-h3); line-height: 1.25; color: var(--ink); text-decoration: none; }
+  .lp-row:hover .lp-name { color: var(--pine-700); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .lp-meta { font-size: var(--text-small); color: var(--ink-2); }
+  .lp-fee { font-size: var(--text-small); text-align: right; white-space: nowrap; }
+  .lp-go { color: var(--pine-700); justify-self: end; }
+
+  .enrol { border-top: 1px solid var(--ink); }
+  .enrol li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); padding: var(--s-24) 0; border-bottom: 1px solid var(--line); }
+  .enrol .mono { font-size: var(--text-small); color: var(--pine-700); font-weight: 500; padding-top: 3px; }
+  .enrol p { color: var(--ink-2); }
+  .enrol strong { color: var(--ink); font-weight: 600; }
+
+  @media (max-width: 1023px) { .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) {
+    .reasons { grid-template-columns: 1fr; gap: var(--s-32); }
+    .lp-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--s-8); }
+    .lp-meta { grid-column: 1; grid-row: 2; }
+    .lp-fee { grid-column: 2; grid-row: 1; }
+    .lp-go { display: none; }
   }
 </style>

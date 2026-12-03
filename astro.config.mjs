@@ -15,11 +15,9 @@ export default defineConfig({
   },
   compressHTML: true,
   devToolbar: { enabled: false },
-  prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   integrations: [
     sitemap({
-      // style-tile is a temporary design artefact and must never be indexed
-      filter: (page) => !page.includes('/404') && !page.includes('/style-tile'),
+      filter: (page) => !page.includes('/404'),
       changefreq: 'weekly',
       priority: 0.7,
       serialize(item) {

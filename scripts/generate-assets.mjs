@@ -20,40 +20,40 @@ mkdirSync(pub('og'), { recursive: true });
 
 const font = (pkg, file) =>
   readFileSync(join(dirname(require.resolve(`${pkg}/package.json`)), 'files', file)).toString('base64');
-const jakarta = font('@fontsource-variable/plus-jakarta-sans', 'plus-jakarta-sans-latin-wght-normal.woff2');
-const serif = font('@fontsource/instrument-serif', 'instrument-serif-latin-400-italic.woff2');
+const serif = font('@fontsource-variable/newsreader', 'newsreader-latin-opsz-normal.woff2');
+const sans = font('@fontsource-variable/ibm-plex-sans', 'ibm-plex-sans-latin-wght-normal.woff2');
+const mono = font('@fontsource/ibm-plex-mono', 'ibm-plex-mono-latin-400-normal.woff2');
 const favicon = readFileSync(pub('favicon.svg'), 'utf8');
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const smart = (s) => s.replace(/(\w)'(\w)/g, '$1’$2');
 
-const ogHtml = ({ kicker, title, chips }) => `<!doctype html><html><head><style>
-@font-face{font-family:J;src:url(data:font/woff2;base64,${jakarta}) format('woff2');font-weight:200 800}
-@font-face{font-family:S;src:url(data:font/woff2;base64,${serif}) format('woff2');font-style:italic}
+/* Editorial share card: warm paper, serif title, pine + a marigold dot. No gradients, no glow. */
+const ogHtml = ({ label, title, meta }) => `<!doctype html><html><head><style>
+@font-face{font-family:Serif;src:url(data:font/woff2;base64,${serif}) format('woff2');font-weight:200 800}
+@font-face{font-family:Sans;src:url(data:font/woff2;base64,${sans}) format('woff2');font-weight:100 700}
+@font-face{font-family:Mono;src:url(data:font/woff2;base64,${mono}) format('woff2')}
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;font-family:J;color:#fff;background:#060a18;position:relative;overflow:hidden}
-.bg{position:absolute;inset:0;background:
- radial-gradient(50% 70% at 88% 10%,rgba(99,91,255,.55),transparent 65%),
- radial-gradient(35% 50% at 100% 100%,rgba(255,159,28,.22),transparent 70%),
- radial-gradient(40% 60% at 0% 100%,rgba(99,91,255,.2),transparent 70%)}
-.dots{position:absolute;inset:0;opacity:.45;background-image:radial-gradient(rgba(255,255,255,.18) 1.2px,transparent 1.2px);background-size:30px 30px;
- -webkit-mask-image:linear-gradient(120deg,transparent 10%,#000 70%)}
-.wrap{position:absolute;inset:0;padding:72px 80px;display:flex;flex-direction:column}
-.brand{display:flex;align-items:center;gap:16px;font-weight:800;font-size:34px;letter-spacing:-.03em}
-.brand svg{width:56px;height:56px}
-.brand b{color:#b3adff}.brand small{font-size:15px;letter-spacing:.18em;text-transform:uppercase;opacity:.6;margin-left:6px;font-weight:650}
-.kicker{margin-top:auto;font-size:22px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ffc66e}
-h1{margin-top:18px;font-size:${title.length > 42 ? 64 : 76}px;line-height:1.04;letter-spacing:-.04em;font-weight:800;max-width:980px}
-h1 i{font-family:S;font-weight:400;color:#c9c5ff;letter-spacing:-.01em}
-.chips{display:flex;gap:12px;margin-top:34px}
-.chip{padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);font-size:22px;font-weight:650;color:#e3e5f3}
-.url{position:absolute;right:80px;top:84px;font-size:22px;color:#a9b0c8;font-weight:600}
-</style></head><body><div class="bg"></div><div class="dots"></div>
+body{width:1200px;height:630px;background:#faf8f3;color:#16181b;font-family:Sans;position:relative;overflow:hidden}
+.wrap{position:absolute;inset:0 0 14px;padding:64px 80px 60px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:16px}
+.brand svg{width:52px;height:52px}
+.brand b{font-family:Serif;font-weight:500;font-size:40px;letter-spacing:-.015em}
+.brand small{font-size:19px;font-weight:500;letter-spacing:.04em;color:#63676e;padding-top:6px}
+.url{font-family:Mono;font-size:21px;color:#63676e}
+.label{margin-top:auto;font-family:Mono;font-size:22px;letter-spacing:.04em;color:#63676e}
+h1{margin-top:20px;font-family:Serif;font-weight:450;font-size:${title.length > 40 ? 68 : 80}px;line-height:1.04;letter-spacing:-.02em;max-width:1000px;text-wrap:balance}
+.meta{margin-top:30px;padding-top:22px;border-top:1px solid #e6e2d9;font-family:Mono;font-size:23px;color:#15493f}
+.meta span+span::before{content:'·';margin:0 .6em;color:#63676e}
+.band{position:absolute;left:0;right:0;bottom:0;height:14px;background:#15493f}
+</style></head><body>
 <div class="wrap">
- <div class="brand">${favicon}<span>Vij<b>AI</b><small>Robotics</small></span></div>
- <div class="kicker">${esc(kicker)}</div>
- <h1>${title}</h1>
- <div class="chips">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
-</div><div class="url">vijai.info</div></body></html>`;
+ <div class="top"><div class="brand">${favicon}<b>VijAI</b><small>Robotics</small></div><div class="url">vijai.info</div></div>
+ <div class="label">${esc(label)}</div>
+ <h1>${esc(title)}</h1>
+ <div class="meta">${meta.map((m) => `<span>${esc(m)}</span>`).join('')}</div>
+</div><div class="band"></div></body></html>`;
 
 const iconHtml = (size, pad = 0, bg = 'transparent') => `<!doctype html><html><head><style>
 *{margin:0}html,body{width:${size}px;height:${size}px;background:${bg};overflow:hidden}
@@ -74,9 +74,9 @@ async function shot(html, w, h, file, omitBackground = false) {
 
 await shot(
   ogHtml({
-    kicker: 'Haldwani · Uttarakhand',
-    title: 'AI &amp; Data Science Institute<br><i>in Haldwani</i>',
-    chips: ['Online & offline', 'Mentor-led', 'Placement assistance'],
+    label: 'Haldwani · Uttarakhand',
+    title: 'AI & Data Science institute in Haldwani',
+    meta: ['Online & offline', 'Mentor-led', 'Placement assistance'],
   }),
   1200, 630, 'og/default.jpg',
 );
@@ -84,18 +84,18 @@ await shot(
 for (const c of courses) {
   await shot(
     ogHtml({
-      kicker: c.category === 'masters' ? "Master's program" : 'Specialisation',
-      title: esc(c.title),
-      chips: [c.duration, c.level, 'Haldwani & online'],
+      label: `${c.category === 'masters' ? 'Master’s program' : 'Specialisation'} · Haldwani & online`,
+      title: smart(c.title),
+      meta: [c.duration, c.level, ...(c.fee ? [`₹${c.fee.toLocaleString('en-IN')}`] : [])],
     }),
     1200, 630, `og/${c.slug}.jpg`,
   );
 }
 
 await shot(iconHtml(512, 0), 512, 512, 'logo-512.png', true);
-await shot(iconHtml(512, 56, '#060a18'), 512, 512, 'icon-512.png');
-await shot(iconHtml(192, 20, '#060a18'), 192, 192, 'icon-192.png');
-await shot(iconHtml(180, 18, '#060a18'), 180, 180, 'apple-touch-icon.png');
+await shot(iconHtml(512, 56, '#15493f'), 512, 512, 'icon-512.png');
+await shot(iconHtml(192, 20, '#15493f'), 192, 192, 'icon-192.png');
+await shot(iconHtml(180, 18, '#15493f'), 180, 180, 'apple-touch-icon.png');
 await shot(iconHtml(32, 0), 32, 32, 'favicon-32.png', true);
 
 await browser.close();
