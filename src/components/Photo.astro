@@ -1,0 +1,65 @@
+---
+/**
+ * Real photography with fixed aspect ratios (no layout shift).
+ * - Photo present  → optimised responsive <Image> (AVIF/WebP via astro:assets).
+ * - Photo missing, dev   → a quiet labelled placeholder showing what to shoot.
+ * - Photo missing, build → renders nothing; callers use showPhoto() to pick a text-only layout.
+ */
+import { Image } from 'astro:assets';
+import { getPhoto, shotList, type PhotoName } from '../lib/photos';
+
+interface Props {
+  name: PhotoName;
+  alt: string;
+  ratio?: '3:2' | '4:5' | '1:1' | '16:9';
+  /** Ratio below 900px (e.g. a portrait photo on desktop, landscape on phones) */
+  ratioNarrow?: '3:2' | '4:5' | '1:1' | '16:9';
+  sizes?: string;
+  eager?: boolean;
+  caption?: string;
+  class?: string;
+}
+
+const { name, alt, ratio = '3:2', ratioNarrow, sizes = '(min-width: 1240px) 600px, 100vw', eager = false, caption, class: className } = Astro.props;
+const src = getPhoto(name);
+const toCss = (r: string) => r.replace(':', ' / ');
+const style = `--ratio: ${toCss(ratio)}; --ratio-narrow: ${toCss(ratioNarrow ?? ratio)}`;
+const showPlaceholder = !src && import.meta.env.DEV;
+---
+{(src || showPlaceholder) && (
+  <figure class:list={['photo', className]} style={style}>
+    {src ? (
+      <Image
+        src={src}
+        alt={alt}
+        widths={[400, 640, 960, 1280, 1600]}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+        class="photo-img"
+      />
+    ) : (
+      <div class="photo-placeholder" role="img" aria-label={`Photo placeholder: ${shotList[name]}`}>
+        <span>Photo: {shotList[name]}</span>
+        <code>src/assets/photos/{name}.jpg</code>
+      </div>
+    )}
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>
+)}
+
+<style>
+  .photo { margin: 0; }
+  .photo-img, .photo-placeholder {
+    width: 100%; aspect-ratio: var(--ratio); border-radius: var(--radius);
+  }
+  .photo-img { object-fit: cover; background: var(--paper-sunken); }
+  .photo-placeholder {
+    display: grid; place-content: center; gap: var(--s-8); padding: var(--s-24); text-align: center;
+    background: var(--paper-sunken); border: 1px solid var(--line);
+    color: var(--ink-3); font-size: var(--text-small); line-height: 1.4;
+  }
+  .photo-placeholder code { font-family: var(--font-mono); font-size: var(--text-label); }
+  @media (max-width: 900px) { .photo-img, .photo-placeholder { aspect-ratio: var(--ratio-narrow); } }
+  figcaption { margin-top: var(--s-12); font-size: var(--text-small); color: var(--ink-3); }
+</style>

@@ -1,0 +1,273 @@
+---
+/**
+ * TEMPORARY design-system style tile. Unlinked, noindex, excluded from the sitemap.
+ * Delete this file before the redesign is finished.
+ */
+import '../styles/global.css';
+import Fonts from '../components/Fonts.astro';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
+import CourseCard from '../components/CourseCard.astro';
+import { site } from '../data/site';
+import { mastersPrograms } from '../data/courses';
+
+const swatches = [
+  { group: 'Neutrals · ~85%', items: [
+    ['paper', '#FAF8F3', 'Page background'],
+    ['surface', '#FFFFFF', 'Form panel, menus, table'],
+    ['paper-sunken', '#F2EFE7', 'Alternate band, table header'],
+    ['line', '#E6E2D9', 'Hairline dividers'],
+    ['line-input', '#857F73', 'Form field borders'],
+    ['ink-3', '#63676E', 'Meta, captions'],
+    ['ink-2', '#4B4F55', 'Secondary text, ledes'],
+    ['ink', '#16181B', 'Headings, body'],
+  ] },
+  { group: 'Pine · ~10%', items: [
+    ['pine-50', '#EEF4F1', 'Subtle tint, notes'],
+    ['pine-700', '#15493F', 'Buttons, links, active'],
+    ['pine-800', '#103A33', 'Hover / pressed'],
+    ['pine-950', '#0A2621', 'Footer (only dark surface)'],
+  ] },
+  { group: 'Marigold · ≤5%', items: [
+    ['marigold-100', '#FBF0DC', 'Rare highlight'],
+    ['marigold-500', '#E0952B', 'Stars, one key number'],
+    ['marigold-700', '#9A5A0E', 'Accent as text'],
+  ] },
+];
+
+const typeSteps = [
+  { label: 'H1 · Newsreader 450 · 44→76', cls: 'h1', text: 'Haldwani’s institute for careers in AI & Data Science' },
+  { label: 'H2 · Newsreader 450 · 32→48', cls: 'h2', text: 'Three master’s programs, compared' },
+  { label: 'H3 · Newsreader 500 · 22→28', cls: 'h3', text: 'Data Scientist Master’s Program' },
+  { label: 'Lead · Plex Sans 400 · 19→22', cls: 'lead', text: 'Mentor-led programs in Data Science, Data Analytics, Machine Learning and Python, taught live at our Mukhani centre or online.' },
+  { label: 'Body · Plex Sans 400 · 17→18', cls: 'body', text: 'Each module is taught live by mentors and reinforced with hands-on exercises and capstone projects, so you leave with practical experience across Python, SQL, Tableau, machine learning and big data tools.' },
+  { label: 'Small / UI · Plex Sans 500 · 15', cls: 'small ui', text: 'Book free counselling · Courses · About · Contact' },
+  { label: 'Label · Plex Mono 400 · 13', cls: 'label', text: '12 months · 76 lectures · ₹54,000' },
+];
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Style tile (temporary) | VijAI Robotics</title>
+    <meta name="description" content="Temporary design-system style tile for the VijAI redesign." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Fonts />
+  </head>
+  <body>
+    <main>
+      <!-- ===== Intro ===== -->
+      <section class="container tile-intro">
+        <p class="label">Temporary · unlinked · noindex</p>
+        <h1>VijAI style tile</h1>
+        <p class="lead">Editorial institute: credible, precise, warm. Pine from the Kumaon forests and marigold from VijAI’s mark, on warm paper. Serif voice, engineered sans, hairlines instead of boxes.</p>
+      </section>
+
+      <!-- ===== Sample section: header + home hero ===== -->
+      <section class="sample" aria-label="Sample: header and home hero">
+        <div class="sample-header">
+          <div class="container sh-inner">
+            <a href="#" class="sh-logo" aria-label="VijAI Robotics — home"><Logo /></a>
+            <nav class="sh-nav" aria-label="Sample navigation">
+              <a href="#">Courses <Icon name="chevron-down" size={16} strokeWidth={1.5} /></a>
+              <a href="#">About</a>
+              <a href="#">Contact</a>
+            </nav>
+            <div class="sh-actions">
+              <a class="sh-phone link-quiet" href={site.phoneHref}><Icon name="phone" size={18} strokeWidth={1.5} /> {site.phone}</a>
+              <a class="btn btn--primary" href="#">Book free counselling</a>
+            </div>
+          </div>
+        </div>
+        <div class="container hero grid-12">
+          <div class="hero-copy span-7">
+            <h2 class="h1">Haldwani’s institute for careers in AI &amp; Data Science</h2>
+            <p class="lead">Live, mentor-led programs in Data Science, Data Analytics, Machine Learning and Python — at our Mukhani centre or online — with real projects and placement assistance.</p>
+            <div class="actions">
+              <a class="btn btn--primary btn--lg" href="#">Book free counselling</a>
+              <span class="hero-call">or call <a href={site.phoneHref}>{site.phone}</a></span>
+            </div>
+            <p class="proof seq">
+              <span><span class="star" aria-hidden="true">★</span> {site.rating.value} · {site.rating.count} Google reviews</span>
+              <span>{site.learnersTrained} learners trained</span>
+              <span>Online and at our Mukhani centre</span>
+            </p>
+          </div>
+          <div class="hero-photo span-5">
+            <Photo name="hero-classroom" alt="A mentor-led class in session at VijAI's Mukhani centre, Haldwani" ratio="4:5" ratioNarrow="3:2" sizes="(min-width: 1240px) 500px, (min-width: 900px) 40vw, 100vw" eager />
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Palette ===== -->
+      <section class="container tile-block" aria-labelledby="t-palette">
+        <h2 id="t-palette" class="h3">Colour</h2>
+        <div class="proportion" aria-hidden="true"><span style="flex:85"></span><span style="flex:10"></span><span style="flex:5"></span></div>
+        <p class="label">Proportion: neutrals 85 · pine 10 · marigold 5</p>
+        {swatches.map((g) => (
+          <div class="sw-group">
+            <h3 class="sw-title h-ui">{g.group}</h3>
+            <ul class="sw-list" role="list">
+              {g.items.map(([name, hex, role]) => (
+                <li>
+                  <span class="sw-chip" style={`background:${hex}`}></span>
+                  <span class="mono sw-name">--{name}</span>
+                  <span class="mono sw-hex">{hex}</span>
+                  <span class="sw-role">{role}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      <!-- ===== Type ===== -->
+      <section class="container tile-block" aria-labelledby="t-type">
+        <h2 id="t-type" class="h3">Type</h2>
+        <dl class="type-list">
+          {typeSteps.map((t) => (
+            <div class="type-row">
+              <dt class="label">{t.label}</dt>
+              <dd class:list={['type-sample', t.cls]}>{t.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <!-- ===== Actions ===== -->
+      <section class="container tile-block" aria-labelledby="t-actions">
+        <h2 id="t-actions" class="h3">Actions</h2>
+        <div class="actions">
+          <a class="btn btn--primary btn--lg" href="#">Book free counselling</a>
+          <a class="btn btn--primary" href="#">Enquire</a>
+          <a class="btn btn--secondary" href="#">View all courses</a>
+          <a class="link-action" href="#">View program →</a>
+        </div>
+        <p class="tile-inline">Inline link: speak to us at <a href={`mailto:${site.email}`}>{site.email}</a> or <a href={site.phoneHref}>call {site.phone}</a>.</p>
+        <p class="tile-inline small text-3">Icons only where they speed up scanning, inline with text:
+          <span class="icon-row"><Icon name="phone" size={18} strokeWidth={1.5} /> <Icon name="mail" size={18} strokeWidth={1.5} /> <Icon name="map-pin" size={18} strokeWidth={1.5} /> <Icon name="clock" size={18} strokeWidth={1.5} /> <Icon name="check" size={18} strokeWidth={1.5} /></span>
+        </p>
+      </section>
+
+      <!-- ===== Form + card ===== -->
+      <section class="container tile-block" aria-labelledby="t-form">
+        <h2 id="t-form" class="h3">Form and course cards</h2>
+        <div class="grid-12 form-row">
+          <form class="tile-form span-5" onsubmit="return false" novalidate>
+            <p class="form-title h3">Book your free counselling</p>
+            <div class="field">
+              <label for="t-name">Full name</label>
+              <input id="t-name" name="name" autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="t-phone">Mobile number</label>
+              <input id="t-phone" name="phone" type="tel" value="98765" aria-invalid="true" aria-describedby="t-phone-err" />
+              <p class="field-error" id="t-phone-err">Enter a 10-digit Indian mobile number, e.g. 98765 43210.</p>
+            </div>
+            <div class="field">
+              <label for="t-course">Course of interest</label>
+              <select id="t-course"><option>Data Scientist Master’s Program</option></select>
+            </div>
+            <div class="field">
+              <label for="t-email">Email <span class="optional">(optional)</span></label>
+              <input id="t-email" type="email" placeholder="you@example.com" />
+            </div>
+            <button class="btn btn--primary btn--lg btn--block" type="submit">Request a call back</button>
+          </form>
+          <div class="cards span-7">
+            {mastersPrograms.slice(0, 2).map((c, i) => <CourseCard course={c} featured={i === 0} />)}
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== On dark (footer) ===== -->
+      <section class="on-dark dark-band" aria-labelledby="t-dark">
+        <div class="container">
+          <h2 id="t-dark" class="h3">Footer, the only dark surface</h2>
+          <p class="dark-text">Chaudhary Complex, Canal Road, Mukhani, Haldwani, Uttarakhand 263139</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="#">Book free counselling</a>
+            <a class="btn btn--secondary" href="#">Call {site.phone}</a>
+            <a href="#">Data Scientist Master’s Program</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  .tile-intro { padding-block: var(--s-64) var(--s-48); }
+  .tile-intro h1 { margin: var(--s-12) 0 var(--s-16); }
+  .tile-block { padding-block: var(--s-64); border-top: 1px solid var(--line); }
+  .tile-block > h2 { margin-bottom: var(--s-32); }
+
+  /* Sample header + hero */
+  .sample { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); }
+  .sample-header { background: var(--paper); border-bottom: 1px solid var(--line); }
+  .sh-inner { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: var(--s-32); }
+  .sh-logo { text-decoration: none; }
+  .sh-nav { display: flex; gap: var(--s-8); margin-right: auto; margin-left: var(--s-32); }
+  .sh-nav a { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 44px; padding: 0 var(--s-12); color: var(--ink); text-decoration: none; font-size: var(--text-small); font-weight: 500; }
+  .sh-nav a:hover { color: var(--pine-700); }
+  .sh-actions { display: flex; align-items: center; gap: var(--s-24); }
+  .sh-phone { display: inline-flex; align-items: center; gap: var(--s-8); font-size: var(--text-small); font-weight: 500; text-decoration: none; }
+  .hero { padding-block: var(--s-96) var(--s-128); align-items: center; }
+  .hero-copy > * + * { margin-top: var(--s-24); }
+  .hero-copy .actions { margin-top: var(--s-32); }
+  .hero-copy h2 { max-width: 16ch; }
+  .hero-call { font-size: var(--text-small); color: var(--ink-2); }
+  .hero-call a { font-weight: 600; }
+  .proof { margin-top: var(--s-48) !important; padding-top: var(--s-16); border-top: 1px solid var(--line); font-size: var(--text-small); color: var(--ink-2); }
+  .proof .star { color: var(--marigold-500); }
+
+  /* Palette */
+  .proportion { display: flex; height: 12px; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line); margin-bottom: var(--s-8); }
+  .proportion span:nth-child(1) { background: var(--paper-sunken); }
+  .proportion span:nth-child(2) { background: var(--pine-700); }
+  .proportion span:nth-child(3) { background: var(--marigold-500); }
+  .sw-group { margin-top: var(--s-32); }
+  .sw-title { margin-bottom: var(--s-12); }
+  .sw-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 var(--gutter); }
+  .sw-list li { display: grid; grid-template-columns: 40px 1fr auto; grid-template-rows: auto auto; column-gap: var(--s-12); align-items: center; padding: var(--s-12) 0; border-bottom: 1px solid var(--line); }
+  .sw-chip { grid-row: span 2; width: 40px; height: 40px; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+  .sw-name { font-size: var(--text-small); }
+  .sw-hex { font-size: var(--text-label); color: var(--ink-3); }
+  .sw-role { grid-column: 2 / -1; font-size: var(--text-label); color: var(--ink-3); }
+
+  /* Type */
+  .type-list { display: grid; }
+  .type-row { display: grid; grid-template-columns: 240px 1fr; gap: var(--gutter); padding: var(--s-24) 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .type-sample { margin: 0; }
+  .type-sample.h1 { max-width: 18ch; }
+  .type-sample.body { max-width: var(--measure); }
+  .type-sample.ui { font-weight: 500; }
+
+  .tile-inline { margin-top: var(--s-24); max-width: var(--measure); }
+  .icon-row { display: inline-flex; gap: var(--s-12); vertical-align: middle; color: var(--pine-700); margin-left: var(--s-8); }
+
+  /* Form + cards */
+  .form-row { align-items: start; }
+  .tile-form { display: grid; gap: var(--s-24); padding: var(--s-32); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .form-title { margin-bottom: var(--s-4); }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+
+  /* Dark */
+  .dark-band { background: var(--pine-950); color: var(--on-dark); padding-block: var(--s-64); }
+  .dark-band h2 { color: var(--on-dark); margin-bottom: var(--s-16); }
+  .dark-text { color: var(--on-dark-2); margin-bottom: var(--s-32); }
+  .dark-band a:not(.btn) { color: var(--on-dark); }
+
+  @media (max-width: 900px) {
+    .sh-nav, .sh-phone { display: none; }
+    .hero { padding-block: var(--s-48) var(--s-64); }
+    .cards { grid-template-columns: 1fr; }
+    .type-row { grid-template-columns: 1fr; gap: var(--s-8); }
+  }
+  @media (max-width: 560px) {
+    .sh-actions .btn { display: none; }
+  }
+</style>

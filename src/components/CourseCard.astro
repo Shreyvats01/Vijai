@@ -1,79 +1,55 @@
 ---
-import Icon from './Icon.astro';
+/**
+ * Course card — a clickable object, so it earns a box.
+ * Two type sizes only: the serif title and 15px for everything else.
+ * The title link stretches over the whole card (single-link pattern).
+ */
 import { formatFee, type Course } from '../data/courses';
+import { smart } from '../lib/typo';
 
 interface Props { course: Course; featured?: boolean; headingLevel?: 'h2' | 'h3' | 'h4' }
 const { course: c, featured = false, headingLevel = 'h3' } = Astro.props;
 const Heading = headingLevel;
+const meta = [c.duration, c.lectures ? `${c.lectures} lectures` : null, c.level].filter(Boolean) as string[];
 ---
-<article class:list={['course-card', { 'course-card--featured': featured }]}>
-  <div class="cc-top">
-    <span class:list={['icon-tile', { 'icon-tile--dark': featured }]}><Icon name={c.icon} size={24} /></span>
-    <span class:list={['chip', featured ? 'chip--dark' : c.category === 'masters' ? 'chip--brand' : 'chip--accent']}>
-      {c.category === 'masters' ? "Master's program" : 'Specialisation'}
-    </span>
-  </div>
-  <Heading class="cc-title">
-    <a href={`/${c.slug}/`} class="cc-link">{c.title}</a>
-  </Heading>
+<article class="cc">
+  <p class="cc-label">
+    <span class="mono">{c.category === 'masters' ? 'Master’s program' : 'Specialisation'}</span>
+    {featured && <span class="cc-flag">Flagship</span>}
+  </p>
+  <Heading class="cc-title"><a class="cc-link" href={`/${c.slug}/`}>{smart(c.title)}</a></Heading>
   <p class="cc-summary">{c.summary}</p>
-  <ul class="cc-meta" role="list">
-    <li><Icon name="calendar-days" size={16} />{c.duration}</li>
-    <li><Icon name="target" size={16} />{c.level}</li>
-    {c.lectures && <li><Icon name="presentation" size={16} />{c.lectures} lectures</li>}
-  </ul>
-  <div class="cc-tools">
-    {c.tools.slice(0, 5).map((t) => <span>{t}</span>)}
-    {c.tools.length > 5 && <span>+{c.tools.length - 5}</span>}
-  </div>
+  <p class="cc-meta seq">{meta.map((m) => <span>{m}</span>)}</p>
   <div class="cc-foot">
-    <div class="cc-fee">
-      <span class="cc-fee-label">Program fee</span>
-      <span class="cc-fee-value">{formatFee(c.fee)}</span>
-    </div>
-    <span class="cc-go" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
+    <span class:list={['cc-fee', { 'mono': c.fee, 'cc-fee--enquiry': !c.fee }]}>{formatFee(c.fee)}</span>
+    <span class="cc-cta" aria-hidden="true">View program →</span>
   </div>
 </article>
 
 <style>
-  .course-card {
-    position: relative; display: flex; flex-direction: column; gap: 1rem;
-    padding: 1.75rem; border-radius: var(--radius-lg);
-    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
-    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s;
+  .cc {
+    position: relative; display: flex; flex-direction: column; gap: var(--s-12);
+    padding: var(--s-24); background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    font-size: var(--text-small); line-height: 1.5;
+    transition: border-color var(--dur) var(--ease);
   }
-  .course-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: #cfcaff; }
-  .course-card:focus-within { border-color: var(--brand); }
-  .cc-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-  .cc-title { font-size: 1.375rem; letter-spacing: -0.025em; line-height: 1.2; }
-  .cc-link { text-decoration: none; }
-  /* Whole card is clickable via the title link (single link = clean for crawlers & screen readers) */
+  .cc:hover { border-color: var(--ink-3); }
+  .cc:focus-within { outline: 2px solid var(--pine-700); outline-offset: 2px; }
+  .cc-label { display: flex; justify-content: space-between; align-items: center; gap: var(--s-12); color: var(--ink-3); }
+  .cc-flag { padding: 2px var(--s-8); border-radius: var(--radius-sm); background: var(--marigold-100); color: var(--marigold-700); font-weight: 600; }
+  .cc-title { margin-top: var(--s-4); font-size: var(--text-h3); }
+  .cc-link { color: var(--ink); text-decoration: none; }
   .cc-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
   .cc-link:focus-visible { outline: none; }
-  .cc-summary { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.6; }
-  .cc-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; list-style: none; padding: 0; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-700); }
-  .cc-meta li { display: inline-flex; align-items: center; gap: 0.35rem; }
-  .cc-meta :global(.icon) { color: var(--brand); }
-  .cc-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .cc-tools span { font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); color: var(--text-muted); }
-  .cc-foot { margin-top: auto; padding-top: 1.1rem; border-top: 1px dashed var(--line-strong); display: flex; justify-content: space-between; align-items: center; }
-  .cc-fee { display: grid; }
-  .cc-fee-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); font-weight: 650; }
-  .cc-fee-value { font-weight: 750; font-size: 1.125rem; letter-spacing: -0.02em; }
-  .cc-go {
-    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-    background: var(--paper); border: 1px solid var(--line); transition: background 0.3s, color 0.3s, transform 0.35s var(--ease);
+  .cc:hover .cc-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .cc-summary { color: var(--ink-2); }
+  .cc-meta { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .cc-foot {
+    margin-top: auto; padding-top: var(--s-16); border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-16);
   }
-  .course-card:hover .cc-go { background: var(--brand); color: #fff; border-color: var(--brand); transform: rotate(45deg); }
-
-  .course-card--featured {
-    background: radial-gradient(120% 90% at 100% 0%, rgba(99, 91, 255, 0.45), transparent 55%), var(--ink-900);
-    color: var(--text-on-dark); border-color: rgba(255, 255, 255, 0.08);
-  }
-  .course-card--featured .cc-summary, .course-card--featured .cc-fee-label { color: var(--text-on-dark-muted); }
-  .course-card--featured .cc-meta { color: #e3e5f3; }
-  .course-card--featured .cc-meta :global(.icon) { color: #b3adff; }
-  .course-card--featured .cc-tools span { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); color: #d7daea; }
-  .course-card--featured .cc-foot { border-top-color: rgba(255, 255, 255, 0.14); }
-  .course-card--featured .cc-go { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); }
+  .cc-fee { font-weight: 500; color: var(--ink); }
+  .cc-fee--enquiry { color: var(--ink-2); font-weight: 400; }
+  .cc-cta { color: var(--pine-700); font-weight: 600; }
 </style>

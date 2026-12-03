@@ -25,7 +25,8 @@ const attr = (html, re) => decode((html.match(re) || [])[1]);
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
   const rel = '/' + relative(DIST, file).replace(/index\.html$/, '');
-  const is404 = rel.includes('404');
+  // 404 and noindex pages don't need canonicals, OG tags or unique metadata
+  const is404 = rel.includes('404') || /<meta name="robots" content="noindex/.test(html);
   const err = (m) => errors.push(`${rel}: ${m}`);
   const warn = (m) => warnings.push(`${rel}: ${m}`);
 
