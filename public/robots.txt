@@ -1,0 +1,10 @@
+# VijAI Robotics — https://vijai.info
+User-agent: *
+Allow: /
+
+# Legacy WordPress paths (redirected; keep crawlers out of any leftovers)
+Disallow: /wp-admin/
+Disallow: /wp-login.php
+Disallow: /?s=
+
+Sitemap: https://vijai.info/sitemap-index.xml

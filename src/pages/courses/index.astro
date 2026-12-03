@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CourseCard from '../../components/CourseCard.astro';
+import Icon from '../../components/Icon.astro';
+import Faq from '../../components/Faq.astro';
+import { courses, mastersPrograms, specialisations, formatFee } from '../../data/courses';
+import { siteFaqs } from '../../data/site';
+import { courseItemList } from '../../lib/schema';
+
+const title = 'AI, Data Science & Python Courses in Haldwani | VijAI';
+const description =
+  'Compare VijAI courses in Haldwani: AI Engineer, Data Scientist & Data Analyst master’s programs, plus Machine Learning, Python, Big Data and Visualization.';
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Courses', path: '/courses/' },
+];
+---
+<BaseLayout
+  title={title}
+  description={description}
+  crumbs={crumbs}
+  pageType="CollectionPage"
+  keywords={['courses in Haldwani', 'data science courses Haldwani', 'AI courses Uttarakhand', 'computer courses Haldwani']}
+  schema={[courseItemList('/courses/', courses)]}
+>
+  <PageHero
+    crumbs={crumbs}
+    eyebrow="All courses"
+    title={'AI &amp; Data Science courses in Haldwani, <span class="serif">for every stage.</span>'}
+    lede="Whether you’re writing your first line of Python or aiming for an AI engineering role, there’s a VijAI program for you. All courses run live — offline at our Haldwani centre or online."
+  >
+    <div class="jump">
+      <a href="#masters" class="chip chip--dark">Master’s programs · {mastersPrograms.length}</a>
+      <a href="#specialisations" class="chip chip--dark">Specialisations · {specialisations.length}</a>
+      <a href="#compare" class="chip chip--dark">Compare courses</a>
+    </div>
+  </PageHero>
+
+  <section class="section" id="masters" aria-labelledby="masters-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">12-month programs</p>
+        <h2 id="masters-title">Master’s programs</h2>
+        <p class="lede">Comprehensive, career-launching programs that take you from fundamentals to a job-ready portfolio.</p>
+      </div>
+      <div class="grid grid-3">
+        {mastersPrograms.map((c, i) => <CourseCard course={c} featured={i === 0} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white" id="specialisations" aria-labelledby="spec-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">2–6 month courses</p>
+        <h2 id="spec-title">Specialisations</h2>
+        <p class="lede">Focused courses to learn a new skill fast or level up in one area.</p>
+      </div>
+      <div class="grid grid-2 spec-grid">
+        {specialisations.map((c) => <CourseCard course={c} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="compare" aria-labelledby="compare-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">At a glance</p>
+        <h2 id="compare-title">Compare VijAI courses</h2>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="compare-title">
+        <table class="compare">
+          <thead>
+            <tr><th scope="col">Course</th><th scope="col">Duration</th><th scope="col">Level</th><th scope="col">Key tools</th><th scope="col">Fee</th></tr>
+          </thead>
+          <tbody>
+            {courses.map((c) => (
+              <tr>
+                <th scope="row"><a href={`/${c.slug}/`}>{c.title}</a></th>
+                <td>{c.duration}{c.lectures ? ` · ${c.lectures} lectures` : ''}</td>
+                <td>{c.level}</td>
+                <td>{c.tools.slice(0, 4).join(', ')}</td>
+                <td class="fee">{formatFee(c.fee)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note"><Icon name="file-text" size={14} /> Fees and batch dates may change — confirm the latest details with our counsellors.</p>
+    </div>
+  </section>
+
+  <Faq faqs={siteFaqs.slice(0, 5)} white title="Questions about our courses" />
+</BaseLayout>
+
+<style>
+  .jump { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+  .jump a { text-decoration: none; padding: 0.5rem 1rem; font-size: var(--fs-sm); }
+  .jump a:hover { background: rgba(255, 255, 255, 0.14); }
+  .table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-sm); }
+  .compare { width: 100%; border-collapse: collapse; min-width: 760px; font-size: var(--fs-sm); }
+  .compare th, .compare td { text-align: left; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .compare thead th { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); background: var(--paper); font-weight: 700; }
+  .compare tbody tr:last-child > * { border-bottom: 0; }
+  .compare tbody tr:hover { background: #fbfaf7; }
+  .compare tbody th a { font-weight: 700; text-decoration: none; color: var(--text); }
+  .compare tbody th a:hover { color: var(--brand); }
+  .compare td { color: var(--text-muted); }
+  .compare .fee { font-weight: 700; color: var(--text); white-space: nowrap; }
+  .table-note { display: flex; align-items: center; gap: 0.4rem; margin-top: 1rem; font-size: var(--fs-xs); color: var(--text-muted); }
+</style>

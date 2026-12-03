@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import type { Faq as FaqItem } from '../data/courses';
+
+interface Props {
+  faqs: readonly FaqItem[];
+  title?: string;
+  eyebrow?: string;
+  intro?: string;
+  white?: boolean;
+}
+const { faqs, title = 'Frequently asked questions', eyebrow = 'FAQ', intro, white = false } = Astro.props;
+---
+<section class:list={['section', { 'section--white': white }]} aria-labelledby="faq-title">
+  <div class="container faq-layout">
+    <div class="faq-head">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 id="faq-title">{title}</h2>
+      {intro && <p class="lede">{intro}</p>}
+      <a href="/contact-us/#enquire" class="link-arrow faq-more">Still have questions? Talk to a counsellor <Icon name="arrow-right" size={16} /></a>
+    </div>
+    <div class="accordion">
+      {faqs.map((f, i) => (
+        <details open={i === 0}>
+          <summary><h3 class="faq-q">{f.q}</h3><Icon name="chevron-down" size={20} /></summary>
+          <div class="accordion-body"><p>{f.a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-layout { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2rem, 1rem + 4vw, 5rem); align-items: start; }
+  .faq-head { position: sticky; top: calc(var(--header-h) + 2rem); }
+  .faq-head h2 { font-size: var(--fs-3xl); }
+  .faq-head .lede { margin-top: 1rem; }
+  .faq-more { margin-top: 1.5rem; }
+  .faq-q { font-size: inherit; font-weight: inherit; letter-spacing: -0.01em; line-height: inherit; }
+  @media (max-width: 860px) { .faq-layout { grid-template-columns: 1fr; } .faq-head { position: static; } }
+</style>

@@ -1,0 +1,25 @@
+{
+  "name": "vijai-website",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VijAI Robotics \u2014 AI & Data Science Institute in Haldwani. Static, SEO-first website built with Astro.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:seo": "node scripts/seo-audit.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "lucide-static": "^1.86.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

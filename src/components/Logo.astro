@@ -1,0 +1,37 @@
+---
+/** VijAI wordmark. Replace the inline mark with the official logo file if you have one. */
+interface Props { class?: string; tone?: 'light' | 'dark' }
+const { class: className = '', tone = 'dark' } = Astro.props;
+const gid = `lg-${Math.random().toString(36).slice(2, 8)}`;
+---
+<span class:list={['logo', `logo--${tone}`, className]}>
+  <svg class="logo-mark" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id={gid} x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#6d63ff" />
+        <stop offset="1" stop-color="#3b32c9" />
+      </linearGradient>
+    </defs>
+    <rect width="40" height="40" rx="11" fill={`url(#${gid})`} />
+    <path d="M11 12.5 20 28l9-15.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="11" cy="12.5" r="2.6" fill="#fff" />
+    <circle cx="29" cy="12.5" r="3.2" fill="#ff9f1c" />
+  </svg>
+  <span class="logo-text">Vij<span class="logo-ai">AI</span><span class="logo-sub">Robotics</span></span>
+</span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+  .logo-mark { flex-shrink: 0; filter: drop-shadow(0 6px 14px rgba(79, 70, 229, 0.35)); }
+  .logo-text {
+    display: inline-flex; align-items: baseline; gap: 0;
+    font-weight: 800; font-size: 1.35rem; letter-spacing: -0.035em; line-height: 1;
+  }
+  .logo-ai { color: var(--brand); }
+  .logo--light .logo-text { color: #fff; }
+  .logo--light .logo-ai { color: #b3adff; }
+  .logo-sub {
+    margin-left: 0.45rem; font-size: 0.68rem; font-weight: 650; letter-spacing: 0.16em;
+    text-transform: uppercase; opacity: 0.6; align-self: center;
+  }
+</style>

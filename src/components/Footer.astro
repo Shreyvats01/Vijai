@@ -1,0 +1,146 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { mastersPrograms, specialisations } from '../data/courses';
+
+const year = new Date().getFullYear();
+const socials = [
+  { key: 'instagram', label: 'Instagram' },
+  { key: 'linkedin', label: 'LinkedIn' },
+  { key: 'youtube', label: 'YouTube' },
+  { key: 'facebook', label: 'Facebook' },
+  { key: 'x', label: 'X' },
+].filter((s) => site.social[s.key as keyof typeof site.social]);
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-cta">
+      <div>
+        <p class="eyebrow">Admissions open</p>
+        <p class="footer-cta-title">Your AI career starts with <span class="serif">one conversation.</span></p>
+      </div>
+      <div class="footer-cta-actions">
+        <a class="btn btn--accent btn--lg" href="/contact-us/#enquire">Book free counselling <Icon name="arrow-right" size={18} class="icon--move" /></a>
+        <a class="btn btn--ghost-dark btn--lg" href={site.phoneHref}><Icon name="phone" size={18} /> Call now</a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" aria-label={`${site.name} — home`} class="footer-logo"><Logo tone="light" /></a>
+        <p class="footer-about">{site.tagline}. A career-focused AI &amp; Data Science institute in Haldwani, Uttarakhand, offering mentor-led online and offline programs.</p>
+        <address class="footer-nap">
+          <strong>{site.name}</strong><br />
+          {site.address.street},<br />
+          {site.address.locality}, {site.address.region} {site.address.postalCode}, {site.address.countryName}
+        </address>
+        {socials.length > 0 && (
+          <ul class="footer-social" role="list">
+            {socials.map((s) => (
+              <li>
+                <a href={site.social[s.key as keyof typeof site.social]} target="_blank" rel="noopener me" aria-label={`${site.name} on ${s.label}`}>
+                  {s.label}<Icon name="arrow-up-right" size={14} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <nav class="footer-col" aria-label="Master's programs">
+        <p class="footer-heading">Master's programs</p>
+        <ul role="list">
+          {mastersPrograms.map((c) => <li><a href={`/${c.slug}/`}>{c.shortTitle} Program</a></li>)}
+        </ul>
+        <p class="footer-heading footer-heading--spaced">Specialisations</p>
+        <ul role="list">
+          {specialisations.map((c) => <li><a href={`/${c.slug}/`}>{c.shortTitle}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="Institute">
+        <p class="footer-heading">Institute</p>
+        <ul role="list">
+          <li><a href="/courses/">All courses</a></li>
+          <li><a href="/about-us/">About VijAI</a></li>
+          <li><a href="/top-data-science-training-institute-in-haldwani/">Data Science Institute in Haldwani</a></li>
+          <li><a href="/contact-us/">Contact &amp; directions</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <p class="footer-heading">Get in touch</p>
+        <ul role="list" class="footer-contact">
+          <li><Icon name="phone" size={16} /><a href={site.phoneHref}>{site.phone}</a></li>
+          <li><Icon name="mail" size={16} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><Icon name="clock" size={16} /><span>{site.hours.label}<br /><span class="muted-dark">{site.hours.closed}</span></span></li>
+          <li><Icon name="map-pin" size={16} /><a href={site.mapsUrl} target="_blank" rel="noopener">Get directions</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} {site.legalName}. All rights reserved.</p>
+      <p>AI &amp; Data Science courses in Haldwani · Nainital · Uttarakhand</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--ink-950); color: var(--text-on-dark); padding-top: clamp(3rem, 2rem + 4vw, 5rem); padding-bottom: 2rem; position: relative; overflow: hidden; }
+  .site-footer::before {
+    content: ''; position: absolute; inset: 0 0 auto 0; height: 420px; pointer-events: none;
+    background: radial-gradient(50% 100% at 50% 0%, rgba(99, 91, 255, 0.22), transparent 70%);
+  }
+  .footer-cta {
+    position: relative;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem;
+    padding: clamp(2rem, 1.5rem + 2vw, 3rem);
+    border-radius: var(--radius-xl);
+    background: linear-gradient(135deg, rgba(99, 91, 255, 0.22), rgba(255, 255, 255, 0.03) 60%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .footer-cta .eyebrow { color: #ffc66e; }
+  .footer-cta-title { font-size: var(--fs-2xl); font-weight: 750; letter-spacing: -0.03em; line-height: 1.15; max-width: 22ch; }
+  .footer-cta-title .serif { color: #c9c5ff; }
+  .footer-cta-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .footer-grid {
+    position: relative;
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.1fr; gap: 2.5rem;
+    padding-block: clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+  .footer-logo { display: inline-flex; text-decoration: none; }
+  .footer-about { margin-top: 1.25rem; color: var(--text-on-dark-muted); font-size: var(--fs-sm); max-width: 38ch; }
+  .footer-nap { margin-top: 1.25rem; font-style: normal; font-size: var(--fs-sm); color: var(--text-on-dark-muted); line-height: 1.7; }
+  .footer-nap strong { color: #fff; font-weight: 650; }
+  .footer-social { display: flex; gap: 0.5rem; margin-top: 1.25rem; list-style: none; padding: 0; }
+  .footer-social { flex-wrap: wrap; }
+  .footer-social a {
+    display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.85rem; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff;
+    font-size: var(--fs-xs); font-weight: 600; text-decoration: none; transition: background 0.2s;
+  }
+  .footer-social a:hover { background: var(--brand); }
+
+  .footer-heading { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; color: #fff; margin-bottom: 1rem; }
+  .footer-heading--spaced { margin-top: 1.75rem; }
+  .footer-col ul { list-style: none; padding: 0; display: grid; gap: 0.65rem; }
+  .footer-col a { color: var(--text-on-dark-muted); text-decoration: none; font-size: var(--fs-sm); transition: color 0.2s; }
+  .footer-col a:hover { color: #fff; }
+  .footer-contact li { display: flex; gap: 0.65rem; align-items: flex-start; font-size: var(--fs-sm); color: var(--text-on-dark-muted); }
+  .footer-contact :global(.icon) { margin-top: 0.25rem; color: #b3adff; flex-shrink: 0; }
+  .muted-dark { opacity: 0.7; }
+
+  .footer-bottom {
+    position: relative;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem;
+    padding-top: 1.75rem; border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: var(--fs-xs); color: var(--text-on-dark-muted);
+  }
+
+  @media (max-width: 960px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .footer-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) { .site-footer { padding-bottom: 6rem; } }
+</style>

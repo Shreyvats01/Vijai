@@ -1,0 +1,254 @@
+---
+/**
+ * Course detail pages. Generated at root-level slugs that match the old WordPress URLs
+ * (e.g. /data-scientist-masters-program/), so existing search rankings carry over.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import CourseCard from '../components/CourseCard.astro';
+import Faq from '../components/Faq.astro';
+import { courses, formatFee, type Course } from '../data/courses';
+import { site } from '../data/site';
+import { courseNode, faqPage } from '../lib/schema';
+
+export function getStaticPaths() {
+  return courses.map((course) => ({ params: { slug: course.slug }, props: { course } }));
+}
+
+interface Props { course: Course }
+const { course: c } = Astro.props;
+const path = `/${c.slug}/`;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Courses', path: '/courses/' },
+  { name: c.shortTitle, path },
+];
+const related = courses
+  .filter((x) => x.slug !== c.slug)
+  .sort((a, b) => Number(b.category === c.category) - Number(a.category === c.category))
+  .slice(0, 3);
+
+const facts = [
+  { icon: 'calendar-days', label: 'Duration', value: c.duration },
+  { icon: 'target', label: 'Level', value: c.level },
+  ...(c.lectures ? [{ icon: 'presentation', label: 'Lectures', value: `${c.lectures} live` }] : []),
+  { icon: 'monitor', label: 'Mode', value: 'Offline & online' },
+  { icon: 'wallet', label: 'Fee', value: formatFee(c.fee) },
+];
+---
+<BaseLayout
+  title={c.seoTitle}
+  description={c.metaDescription}
+  image={`/og/${c.slug}.jpg`}
+  imageAlt={`${c.title} at ${site.name}, Haldwani`}
+  crumbs={crumbs}
+  keywords={c.keywords}
+  schema={[courseNode(c), faqPage(path, c.faqs)]}
+>
+  <section class="page-hero course-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          {crumbs.map((cr, i) => (
+            <li>{i === crumbs.length - 1 ? <span aria-current="page">{cr.name}</span> : <a href={cr.path}>{cr.name}</a>}</li>
+          ))}
+        </ol>
+      </nav>
+      <div class="ch-grid">
+        <div>
+          <div class="ch-chips">
+            <span class="chip chip--dark"><Icon name={c.icon} size={14} /> {c.category === 'masters' ? "Master's program" : 'Specialisation'}</span>
+            <span class="chip chip--dark"><Icon name="map-pin" size={14} /> Haldwani &amp; online</span>
+          </div>
+          <h1>{c.title}</h1>
+          <p class="lede">{c.tagline}</p>
+          <div class="ch-ctas">
+            <a class="btn btn--primary btn--lg" href="#enquire">Enquire now <Icon name="arrow-right" size={18} class="icon--move" /></a>
+            <a class="btn btn--ghost-dark btn--lg" href={site.phoneHref}><Icon name="phone" size={18} /> {site.phone}</a>
+          </div>
+        </div>
+      </div>
+      <dl class="facts">
+        {facts.map((f) => (
+          <div class="fact">
+            <dt><Icon name={f.icon} size={16} /> {f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <nav class="subnav" aria-label="On this page">
+    <div class="container">
+      <ul role="list">
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#curriculum">Curriculum</a></li>
+        <li><a href="#tools">Tools</a></li>
+        <li><a href="#careers">Careers</a></li>
+        <li><a href="#faq-title">FAQ</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="section course-body">
+    <div class="container cb-grid">
+      <div class="cb-main">
+        <section id="overview" aria-labelledby="overview-title" class="cb-block">
+          <p class="eyebrow">Overview</p>
+          <h2 id="overview-title">About the {c.shortTitle} {c.category === 'masters' ? 'program' : 'course'}</h2>
+          <div class="prose">{c.overview.map((p) => <p>{p}</p>)}</div>
+          <ul class="highlights" role="list">
+            {c.highlights.map((h) => <li><Icon name="check" size={18} strokeWidth={2.5} /> {h}</li>)}
+          </ul>
+        </section>
+
+        <section id="curriculum" aria-labelledby="curriculum-title" class="cb-block">
+          <p class="eyebrow">Curriculum</p>
+          <h2 id="curriculum-title">What you’ll learn</h2>
+          <p class="muted cb-sub">{c.modules.length} modules · {c.duration}{c.lectures ? ` · ${c.lectures} lectures` : ''}</p>
+          <div class="accordion modules">
+            {c.modules.map((m, i) => (
+              <details open={i === 0}>
+                <summary>
+                  <span class="mod-num">{String(i + 1).padStart(2, '0')}</span>
+                  <h3 class="mod-title">{m.title}</h3>
+                  <Icon name="chevron-down" size={20} />
+                </summary>
+                <div class="accordion-body"><ul>{m.topics.map((t) => <li>{t}</li>)}</ul></div>
+              </details>
+            ))}
+          </div>
+          {c.modulesNote && <p class="mod-note"><Icon name="file-text" size={16} /> {c.modulesNote}</p>}
+        </section>
+
+        <section id="tools" aria-labelledby="tools-title" class="cb-block">
+          <p class="eyebrow">Tools &amp; technologies</p>
+          <h2 id="tools-title">Tools you’ll master</h2>
+          <ul class="tool-list" role="list">
+            {c.tools.map((t) => <li>{t}</li>)}
+          </ul>
+        </section>
+
+        <section class="cb-block cb-two" aria-label="Who it's for and career paths">
+          <div class="cb-panel">
+            <span class="icon-tile"><Icon name="users" size={22} /></span>
+            <h2 class="h-sm">Who this course is for</h2>
+            <ul class="check-list">{c.audience.map((a) => <li><Icon name="check" size={18} strokeWidth={2.5} /><span>{a}</span></li>)}</ul>
+          </div>
+          <div class="cb-panel" id="careers">
+            <span class="icon-tile icon-tile--accent"><Icon name="briefcase" size={22} /></span>
+            <h2 class="h-sm">Career paths</h2>
+            <ul class="career-list" role="list">{c.careers.map((r) => <li>{r}</li>)}</ul>
+            <p class="muted small">Supported by resume reviews, interview preparation and placement assistance.</p>
+          </div>
+        </section>
+
+        <section class="cb-block cert" aria-labelledby="cert-title">
+          <div class="cert-icon"><Icon name="award" size={30} /></div>
+          <div>
+            <h2 id="cert-title" class="h-sm">Earn your VijAI Robotics certificate</h2>
+            <p class="muted">Complete the {c.shortTitle} {c.category === 'masters' ? 'program' : 'course'} and its projects to receive a certificate of completion — plus a portfolio of real work to back it up.</p>
+          </div>
+        </section>
+      </div>
+
+      <aside class="cb-aside" aria-label="Enquire about this course">
+        <div class="aside-sticky">
+          <EnquiryForm selected={c.slug} compact title={`Enquire about ${c.shortTitle}`} />
+          <div class="aside-help">
+            <p>Prefer to talk?</p>
+            <a href={site.phoneHref}><Icon name="phone" size={16} /> {site.phone}</a>
+            <a href={`mailto:${site.email}`}><Icon name="mail" size={16} /> {site.email}</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <Faq faqs={c.faqs} white title={`${c.shortTitle} course FAQs`} />
+
+  <section class="section" aria-labelledby="related-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow">Keep exploring</p>
+          <h2 id="related-title">Related courses</h2>
+        </div>
+        <a class="btn btn--outline" href="/courses/">All courses <Icon name="arrow-right" size={16} class="icon--move" /></a>
+      </div>
+      <div class="grid grid-3">
+        {related.map((r) => <CourseCard course={r} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .course-hero h1 { font-size: var(--fs-4xl); max-width: 18ch; margin-top: 1.25rem; }
+  .ch-grid { margin-top: 2rem; }
+  .ch-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .ch-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .facts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 3rem;
+    border-radius: var(--radius-lg); overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(10px);
+  }
+  .fact { padding: 1.25rem 1.5rem; border-left: 1px solid rgba(255, 255, 255, 0.08); }
+  .fact:first-child { border-left: 0; }
+  .fact dt { display: flex; align-items: center; gap: 0.4rem; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-on-dark-muted); font-weight: 650; }
+  .fact dt :global(.icon) { color: #b3adff; }
+  .fact dd { margin-top: 0.35rem; font-size: 1.125rem; font-weight: 700; color: #fff; letter-spacing: -0.015em; }
+
+  .subnav { position: sticky; top: var(--header-h); z-index: 50; background: rgba(247, 245, 240, 0.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .subnav ul { display: flex; gap: 0.25rem; overflow-x: auto; list-style: none; padding: 0.6rem 0; scrollbar-width: none; }
+  .subnav a { display: inline-block; padding: 0.45rem 0.9rem; border-radius: 999px; text-decoration: none; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+  .subnav a:hover { color: var(--text); background: var(--paper-2); }
+
+  .cb-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: start; }
+  .cb-block + .cb-block { margin-top: clamp(3.5rem, 2.5rem + 3vw, 5rem); }
+  .cb-block > h2 { font-size: var(--fs-2xl); margin-bottom: 1.25rem; }
+  .cb-sub { margin-top: -0.5rem; margin-bottom: 1.5rem; font-size: var(--fs-sm); }
+  .highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 2rem; list-style: none; padding: 0; }
+  .highlights li { display: flex; gap: 0.6rem; align-items: flex-start; padding: 1rem 1.1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); font-weight: 600; font-size: var(--fs-sm); line-height: 1.45; }
+  .highlights :global(.icon) { color: var(--success); flex-shrink: 0; margin-top: 0.05rem; }
+
+  .mod-title { flex: 1; font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.35; }
+  .mod-num { font-family: var(--font-serif); font-style: italic; font-size: 1.35rem; color: var(--brand); min-width: 1.75rem; }
+  .modules .accordion-body { padding-left: 4rem; }
+  .mod-note { display: flex; gap: 0.5rem; align-items: center; margin-top: 1.25rem; padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--brand-soft); color: var(--brand-strong); font-size: var(--fs-sm); font-weight: 600; }
+
+  .tool-list { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; padding: 0; }
+  .tool-list li { padding: 0.65rem 1.1rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-weight: 650; box-shadow: var(--shadow-sm); }
+
+  .cb-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .cb-panel { padding: 1.75rem; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 80px); }
+  .h-sm { font-size: 1.3rem; margin: 1rem 0 1rem; }
+  .career-list { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin-bottom: 1rem; }
+  .career-list li { padding: 0.45rem 0.85rem; border-radius: 999px; background: var(--accent-soft); color: #7a3b06; font-weight: 650; font-size: var(--fs-sm); }
+  .small { font-size: var(--fs-sm); }
+
+  .cert { display: flex; gap: 1.5rem; align-items: center; padding: 2rem; border-radius: var(--radius-lg); background: linear-gradient(120deg, var(--brand-soft), var(--accent-soft)); border: 1px solid var(--line); }
+  .cert .h-sm { margin: 0 0 0.4rem; }
+  .cert-icon { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: #fff; color: var(--brand); box-shadow: var(--shadow); flex-shrink: 0; }
+
+  .aside-sticky { position: sticky; top: calc(var(--header-h) + 72px); display: grid; gap: 1rem; }
+  .aside-help { display: grid; gap: 0.5rem; padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); background: var(--ink-900); color: #fff; font-size: var(--fs-sm); }
+  .aside-help p { color: var(--text-on-dark-muted); }
+  .aside-help a { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; font-weight: 650; }
+  .aside-help :global(.icon) { color: #b3adff; }
+
+  @media (max-width: 1024px) {
+    .cb-grid { grid-template-columns: 1fr; }
+    .aside-sticky { position: static; }
+  }
+  @media (max-width: 640px) {
+    .highlights, .cb-two { grid-template-columns: 1fr; }
+    .modules .accordion-body { padding-left: 1.35rem; }
+    .fact { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .fact:first-child { border-top: 0; }
+    .cert { flex-direction: column; align-items: flex-start; }
+  }
+</style>

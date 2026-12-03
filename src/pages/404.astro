@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { courses } from '../data/courses';
+---
+<BaseLayout title="Page not found | VijAI Robotics" description="The page you were looking for could not be found." noindex>
+  <section class="page-hero nf">
+    <div class="container">
+      <p class="nf-code">404</p>
+      <h1>This page has moved — <span class="serif">your career hasn’t.</span></h1>
+      <p class="lede">We’ve redesigned our website, so some old links have changed. Try one of these instead:</p>
+      <div class="nf-ctas">
+        <a class="btn btn--primary btn--lg" href="/">Go to homepage <Icon name="arrow-right" size={18} /></a>
+        <a class="btn btn--ghost-dark btn--lg" href="/courses/">Browse all courses</a>
+      </div>
+      <ul class="nf-links" role="list">
+        {courses.map((c) => <li><a href={`/${c.slug}/`}>{c.title}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { min-height: 80vh; }
+  .nf-code { font-family: var(--font-serif); font-style: italic; font-size: clamp(5rem, 3rem + 10vw, 10rem); line-height: 1; color: #b3adff; opacity: 0.8; }
+  .nf h1 { max-width: 20ch; }
+  .nf-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .nf-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2.5rem; list-style: none; padding: 0; }
+  .nf-links a { display: inline-block; padding: 0.5rem 0.9rem; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); color: #e3e5f3; text-decoration: none; font-size: var(--fs-sm); }
+  .nf-links a:hover { background: rgba(255, 255, 255, 0.12); }
+</style>

@@ -1,0 +1,31 @@
+---
+import type { Crumb } from '../lib/schema';
+
+interface Props { crumbs?: Crumb[]; eyebrow?: string; title: string; lede?: string; wide?: boolean }
+const { crumbs = [], eyebrow, title, lede, wide = false } = Astro.props;
+---
+<section class="page-hero">
+  <div class="container">
+    {crumbs.length > 0 && (
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          {crumbs.map((c, i) => (
+            <li>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.path}>{c.name}</a>}</li>
+          ))}
+        </ol>
+      </nav>
+    )}
+    <div class:list={['ph-body', { 'ph-body--wide': wide }]}>
+      {eyebrow && <p class="eyebrow ph-eyebrow">{eyebrow}</p>}
+      <h1 set:html={title} />
+      {lede && <p class="lede">{lede}</p>}
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .ph-eyebrow { margin-top: 2rem; margin-bottom: 0; color: #b9b4ff; }
+  .ph-body--wide :global(h1) { max-width: 20ch; }
+  .page-hero :global(h1 .serif) { color: #c9c5ff; }
+</style>

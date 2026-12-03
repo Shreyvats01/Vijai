@@ -1,0 +1,16 @@
+# 301 redirects for retired WordPress URLs (Netlify / Cloudflare Pages).
+# Course URLs were kept identical, so they need no redirect.
+/courses-page/        /courses/                           301
+/courses-page         /courses/                           301
+/courses-2/           /courses/                           301
+/courses-2            /courses/                           301
+/elementor-5589/      /                                   301
+/elementor-5589       /                                   301
+/profile/             /about-us/                          301
+/profile              /about-us/                          301
+/about/               /about-us/                          301
+/contact/             /contact-us/                        301
+/home/                /                                   301
+/feed/                /                                   301
+/wp-content/uploads/2024/07/Applied-Statistics-With-Python.pdf   /data-analyst-masters-program/      301
+/wp-content/uploads/2024/07/Big-Data-Hadoop-Spark-Developer.pdf  /big-data-hadoop-spark-developer/   301

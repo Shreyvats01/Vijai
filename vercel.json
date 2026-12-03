@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/courses-page", "destination": "/courses/", "permanent": true },
+    { "source": "/courses-2", "destination": "/courses/", "permanent": true },
+    { "source": "/elementor-5589", "destination": "/", "permanent": true },
+    { "source": "/profile", "destination": "/about-us/", "permanent": true },
+    { "source": "/about", "destination": "/about-us/", "permanent": true },
+    { "source": "/contact", "destination": "/contact-us/", "permanent": true },
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/feed", "destination": "/", "permanent": true },
+    { "source": "/wp-content/uploads/2024/07/Applied-Statistics-With-Python.pdf", "destination": "/data-analyst-masters-program/", "permanent": true },
+    { "source": "/wp-content/uploads/2024/07/Big-Data-Hadoop-Spark-Developer.pdf", "destination": "/big-data-hadoop-spark-developer/", "permanent": true }
+  ]
+}

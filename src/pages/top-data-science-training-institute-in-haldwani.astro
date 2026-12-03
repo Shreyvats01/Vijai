@@ -1,0 +1,163 @@
+---
+/**
+ * Local-SEO landing page. This URL already exists on the old site and ranks for
+ * "data science institute in Haldwani" style queries, so it is kept and expanded.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Faq from '../components/Faq.astro';
+import { site } from '../data/site';
+import { courses, formatFee } from '../data/courses';
+import { faqPage } from '../lib/schema';
+
+const path = '/top-data-science-training-institute-in-haldwani/';
+const title = 'Top Data Science Training Institute in Haldwani | VijAI';
+const description =
+  'Looking for the top data science training institute in Haldwani? VijAI offers mentor-led offline & online data science, analytics, ML and Python courses.';
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Data Science Institute in Haldwani', path },
+];
+
+const reasons = [
+  { icon: 'user-round', title: 'Mentor-led offline training', text: 'Learn face-to-face at our Mukhani centre with personal guidance, on-the-spot doubt solving and a structured learning plan.' },
+  { icon: 'monitor', title: 'Live online option', text: 'Can’t travel every day? Join the same real-time classes online and keep your one-to-one mentor discussions.' },
+  { icon: 'rocket', title: 'Projects, not just theory', text: 'Hands-on exercises and capstone projects on real-world data give you a portfolio employers can see.' },
+  { icon: 'briefcase', title: 'Career & placement support', text: 'Resume reviews, interview preparation and job placement assistance are part of every program.' },
+  { icon: 'layers', title: 'Small, focused batches', text: 'Personal attention for every learner — including those from non-technical backgrounds.' },
+  { icon: 'star', title: `Rated ${site.rating.value}/5 on Google`, text: `${site.rating.count} reviews from learners who chose VijAI for their data science journey.` },
+];
+
+const localFaqs = [
+  {
+    q: 'Which is the best data science institute in Haldwani?',
+    a: `${site.name} is a dedicated AI & Data Science institute in Mukhani, Haldwani, rated ${site.rating.value}/5 from ${site.rating.count} Google reviews. It offers mentor-led offline and online courses in data science, data analytics, machine learning, Python and big data, with hands-on projects and placement assistance.`,
+  },
+  {
+    q: 'What is the data science course fee in Haldwani?',
+    a: 'At VijAI, the 12-month Data Scientist Master’s Program is ₹54,000 and the Data Analyst Master’s Program is ₹52,000. Shorter specialisations are also available — ask our counsellors for current fees and offers.',
+  },
+  {
+    q: 'Can I learn data science in Haldwani without a coding background?',
+    a: 'Yes. Our programs start with Python fundamentals and many learners come from commerce, arts and other non-technical backgrounds. Small batches and one-to-one mentor discussions help you keep pace.',
+  },
+  {
+    q: 'Where is VijAI located in Haldwani?',
+    a: `We are at ${site.address.street}, ${site.address.locality}, ${site.address.region} ${site.address.postalCode} — easy to reach from across Haldwani, Kathgodam, Nainital, Bhimtal and Rudrapur. Open ${site.hours.label.replace(' · ', ', ')}.`,
+  },
+];
+---
+<BaseLayout
+  title={title}
+  description={description}
+  crumbs={crumbs}
+  keywords={['data science institute in Haldwani', 'data science training Haldwani', 'best data science course Haldwani', 'data analytics institute Haldwani', 'AI course Nainital']}
+  schema={[faqPage(path, localFaqs)]}
+>
+  <PageHero
+    crumbs={crumbs}
+    eyebrow="Haldwani · Uttarakhand"
+    title={'Top data science training institute <span class="serif">in Haldwani.</span>'}
+    lede="You don’t need to move to Delhi or Bengaluru to build a career in data science. VijAI Robotics brings mentor-led, project-based AI and data science training to Mukhani, Haldwani — with live online batches for learners across India."
+    wide
+  >
+    <div class="lp-ctas">
+      <a class="btn btn--primary btn--lg" href="/contact-us/#enquire">Book free counselling <Icon name="arrow-right" size={18} class="icon--move" /></a>
+      <a class="btn btn--ghost-dark btn--lg" href="/courses/">View courses</a>
+    </div>
+  </PageHero>
+
+  <section class="section" aria-labelledby="why-ds-title">
+    <div class="container container--narrow prose-block">
+      <p class="eyebrow">Why data science</p>
+      <h2 id="why-ds-title">Why learn data science in Haldwani?</h2>
+      <div class="prose">
+        <p>Every industry — from banking and retail to healthcare and government — now runs on data. Organisations need people who can collect, clean, analyse and visualise that data, and build machine-learning models that turn it into decisions. That makes data science, data analytics and AI some of the most in-demand skills you can learn.</p>
+        <p>Learning locally means you can build those skills while staying close to home, college or work. At VijAI’s Haldwani centre you get classroom energy, face-to-face mentoring and a peer group of motivated learners — and if you ever need flexibility, the same classes run live online.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="reasons-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Why VijAI</p>
+        <h2 id="reasons-title">What makes VijAI a <span class="serif">top choice</span> in Haldwani</h2>
+      </div>
+      <div class="grid grid-3">
+        {reasons.map((r) => (
+          <article class="card reason">
+            <span class="icon-tile"><Icon name={r.icon} size={22} /></span>
+            <h3>{r.title}</h3>
+            <p>{r.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="lp-courses-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Courses</p>
+        <h2 id="lp-courses-title">Data science courses available in Haldwani</h2>
+        <p class="lede">All programs are available offline at our Mukhani centre and live online.</p>
+      </div>
+      <ul class="lp-list" role="list">
+        {courses.map((c) => (
+          <li>
+            <a href={`/${c.slug}/`}>
+              <span class="icon-tile"><Icon name={c.icon} size={20} /></span>
+              <span class="lp-name"><strong>{c.title}</strong><span>{c.duration} · {c.level}</span></span>
+              <span class="lp-fee">{formatFee(c.fee)}</span>
+              <Icon name="arrow-right" size={18} class="lp-go" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="enrol-title">
+    <div class="container container--narrow prose-block">
+      <p class="eyebrow">Getting started</p>
+      <h2 id="enrol-title">How to join VijAI in Haldwani</h2>
+      <ol class="enrol" role="list">
+        <li><strong>Book a free counselling session</strong> — call {site.phone}, email {site.email} or fill in our enquiry form.</li>
+        <li><strong>Visit the centre or meet online</strong> — discuss your background, goals and the right program with a counsellor.</li>
+        <li><strong>Choose your batch and mode</strong> — offline in Mukhani or live online.</li>
+        <li><strong>Start learning</strong> — live classes, hands-on projects and career support from day one.</li>
+      </ol>
+    </div>
+  </section>
+
+  <Faq faqs={localFaqs} title="Data science in Haldwani: FAQs" />
+</BaseLayout>
+
+<style>
+  .lp-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .prose-block h2 { font-size: var(--fs-3xl); margin-bottom: 1.5rem; }
+  .reason h3 { font-size: 1.2rem; margin: 1.25rem 0 0.5rem; }
+  .reason p { color: var(--text-muted); font-size: var(--fs-sm); }
+  .lp-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+  .lp-list a {
+    display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 1rem;
+    padding: 1rem 1.25rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line);
+    text-decoration: none; transition: border-color 0.2s, box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .lp-list a:hover { border-color: #cfcaff; box-shadow: var(--shadow); transform: translateX(4px); }
+  .lp-name { display: grid; }
+  .lp-name span { font-size: var(--fs-sm); color: var(--text-muted); }
+  .lp-fee { font-weight: 700; white-space: nowrap; }
+  .lp-list :global(.lp-go) { color: var(--brand); }
+  .enrol { list-style: none; padding: 0; counter-reset: e; display: grid; gap: 1rem; }
+  .enrol li { counter-increment: e; position: relative; padding: 1.25rem 1.25rem 1.25rem 4rem; border-radius: var(--radius); background: var(--paper); border: 1px solid var(--line); color: var(--text-muted); }
+  .enrol li strong { color: var(--text); }
+  .enrol li::before { content: counter(e); position: absolute; left: 1.25rem; top: 1.1rem; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: var(--fs-sm); }
+  @media (max-width: 640px) {
+    .lp-list a { grid-template-columns: auto 1fr; }
+    .lp-fee { grid-column: 2; }
+    .lp-list :global(.lp-go) { display: none; }
+  }
+</style>

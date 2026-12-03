@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+<div class="mobile-cta" aria-label="Quick contact">
+  <a class="mcta-call" href={site.phoneHref}><Icon name="phone" size={18} /> Call</a>
+  <a class="mcta-enquire" href="/contact-us/#enquire">Book free counselling <Icon name="arrow-right" size={18} /></a>
+</div>
+
+<style>
+  .mobile-cta { display: none; }
+  @media (max-width: 720px) {
+    .mobile-cta {
+      position: fixed; z-index: 90; left: 0.75rem; right: 0.75rem;
+      bottom: calc(0.75rem + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; padding: 0.4rem;
+      background: rgba(6, 10, 24, 0.9); border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: 999px; box-shadow: var(--shadow-lg);
+    }
+    .mobile-cta a {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      min-height: 48px; border-radius: 999px; text-decoration: none; font-weight: 650; font-size: var(--fs-sm);
+    }
+    .mcta-call { padding: 0 1.1rem; color: #fff; background: rgba(255, 255, 255, 0.08); }
+    .mcta-enquire { background: var(--brand); color: #fff; }
+  }
+</style>
